@@ -3,7 +3,7 @@
 All notable changes to Walkful are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); this project uses semantic-ish versioning.
 
-## [Unreleased]
+## [1.1.5] — unreleased — anonymous crash reports, and purchases that finish
 
 ### Added
 - **Anonymous crash reports, with Sentry.** When the app crashes or hangs, a report goes to Sentry so the bug can be found and fixed, along with Apple's daily performance diagnostics and two counts: which main screen was opened, and that move reminders were turned on. Every install reports as the same anonymous user, with no installation ID, device ID or IP address, and nothing from Apple Health goes into any of it. Screenshots, session replay and automatic breadcrumbs are off. What is sent and how it was checked is in `docs/SENTRY.md` (#222).
