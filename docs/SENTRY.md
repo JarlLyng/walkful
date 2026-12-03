@@ -61,8 +61,14 @@ The DSN never goes in git.
   (git-ignored) and fill in the DSN from Sentry, under Settings, Projects, walkful, Client Keys.
   Without that file the DSN is empty and the app never starts Sentry, which is the normal state
   for a local build.
-- **On Xcode Cloud:** add `SENTRY_DSN` as a secret environment variable on the workflow.
-  `ci_scripts/ci_post_clone.sh` writes it into `Config/Sentry.local.xcconfig`.
+- **On Xcode Cloud:** `SENTRY_DSN` has to be a secret environment variable that the workflow
+  which archives (Default) can read. Walkful keeps it, with `SENTRY_AUTH_TOKEN`, under Shared
+  Environment Variables in Xcode Cloud's settings, with both used in Default. A custom
+  environment variable in the workflow's own Environment section works too, with Secret (App
+  Store Connect) or Keep value redacted (Xcode) ticked so it never shows in a log.
+  `ci_scripts/ci_post_clone.sh` writes it into `Config/Sentry.local.xcconfig`, and its log line
+  says whether it found one: "wrote Config/Sentry.local.xcconfig from SENTRY_DSN" or
+  "SENTRY_DSN is not set".
 
 `Config/Sentry.xcconfig` includes the local file, and `project.yml` passes `$(SENTRY_DSN)` into
 Info.plist as `SentryDSN`, where `Telemetry` reads it.
@@ -75,6 +81,11 @@ Info.plist as `SentryDSN`, where `Telemetry` reads it.
 `SENTRY_DSN` is unset, isn't shaped like `https://<key>@<host>/<project>`, or didn't make it into
 `Config/Sentry.local.xcconfig` with the `$(SLASH)` form. Otherwise a release would ship with crash
 reports silently off. Builds and tests without an archive still run without it.
+
+**Xcode Cloud runs these scripts from `ci_scripts/`**, as Apple's "Writing custom build scripts"
+says, so every path in them comes from the repo root (`CI_PRIMARY_REPOSITORY_PATH`, or the
+script's parent folder locally). A relative `Config/` path stopped the first 1.1.5 archive. Test a
+script change by running it from inside `ci_scripts/`, not only from the root.
 
 **And the value the archive actually holds.** After the archive, `ci_scripts/ci_post_xcodebuild.sh`
 reads `SentryDSN` from the built app's Info.plist inside the archive and fails the build unless it
