@@ -61,9 +61,11 @@ The DSN never goes in git.
   (git-ignored) and fill in the DSN from Sentry, under Settings, Projects, walkful, Client Keys.
   Without that file the DSN is empty and the app never starts Sentry, which is the normal state
   for a local build.
-- **On Xcode Cloud:** add `SENTRY_DSN` as a custom environment variable in the Environment
-  section of the workflow that archives (Default), in App Store Connect or in Xcode, and tick
-  Secret (App Store Connect) or Keep value redacted (Xcode) so it never shows in a log.
+- **On Xcode Cloud:** `SENTRY_DSN` has to be a secret environment variable that the workflow
+  which archives (Default) can read. Walkful keeps it, with `SENTRY_AUTH_TOKEN`, under Shared
+  Environment Variables in Xcode Cloud's settings, with both used in Default. A custom
+  environment variable in the workflow's own Environment section works too, with Secret (App
+  Store Connect) or Keep value redacted (Xcode) ticked so it never shows in a log.
   `ci_scripts/ci_post_clone.sh` writes it into `Config/Sentry.local.xcconfig`, and its log line
   says whether it found one: "wrote Config/Sentry.local.xcconfig from SENTRY_DSN" or
   "SENTRY_DSN is not set".
