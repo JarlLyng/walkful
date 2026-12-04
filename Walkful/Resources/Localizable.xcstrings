@@ -1385,12 +1385,12 @@
         }
       }
     },
-    "Walkful sends anonymous crash reports and two usage counts, so bugs get fixed. They carry no ID and nothing from Apple Health.": {
+    "Walkful sends anonymous crash reports and two usage counts, so bugs get fixed. Nothing in them identifies you or comes from Apple Health.": {
       "localizations": {
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Walkful sender anonyme crashrapporter og to optællinger af brug, så fejl kan blive rettet. De har intet ID og intet fra Apple Health."
+            "value": "Walkful sender anonyme crashrapporter og to optællinger af brug, så fejl kan blive rettet. Intet i dem identificerer dig eller kommer fra Apple Health."
           }
         }
       }

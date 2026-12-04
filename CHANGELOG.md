@@ -3,6 +3,11 @@
 All notable changes to Walkful are documented here. Format based on
 [Keep a Changelog](https://keepachangelog.com/); this project uses semantic-ish versioning.
 
+## [Unreleased]
+
+### Changed
+- **The privacy line in Settings says nothing identifies you,** rather than that the reports carry no ID. Sentry gives each launch random IDs that point to no phone and no person, so "no ID" said more than the app does. The site, the store text and `docs/SENTRY.md` say the same (#231).
+
 ## [1.1.5] — unreleased — anonymous crash reports, and purchases that finish
 
 ### Added

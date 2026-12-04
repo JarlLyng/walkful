@@ -19,9 +19,14 @@ and its rules are tested in [`Tests/TelemetryTests.swift`](../Tests/TelemetryTes
 
 Nothing else. In particular:
 
-- **No ID of any kind.** Every install reports as the same user, `anonymous`. No installation ID,
-  no vendor-ID hash, no device ID. With `sendDefaultPii` off the SDK tells Sentry
-  `infer_ip: never`, so no IP address is stored either.
+- **Nothing that identifies a person or a phone.** Every install reports as the same user,
+  `anonymous`. No installation ID, no vendor-ID hash, no device ID. With `sendDefaultPii` off the
+  SDK tells Sentry `infer_ip: never`, so no IP address is stored either.
+- **The IDs that are sent are random, per launch or per report.** Each session gets a new `sid`
+  (`UUID()` in `SentrySession`), each launch a new `trace_id` that its events and counts carry,
+  and each event its own `event_id`. They tie one launch's reports together and nothing else, so
+  say "nothing identifies you", never "no ID" (#231). Images in a crash report carry the
+  binaries' debug IDs, the same for everyone on a build.
 - **Nothing from HealthKit or derived from it:** no steps, distance, goals, streaks, dates or
   records, in any event, breadcrumb, tag, attribute or count.
 - **No screenshots, no view hierarchy, no session replay, no automatic breadcrumbs.** Today shows

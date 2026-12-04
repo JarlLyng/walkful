@@ -9,9 +9,9 @@ activity from Apple Health and turns it into meaningful daily progress and
 insights, grounded in walking science (~7,000 steps, not the 10,000 myth).
 Health data is processed and stored **on the device** and never leaves it: no
 accounts, no servers of its own, no ads. The app sends only anonymous crash reports,
-diagnostics and two feature counts to Sentry, with no ID and nothing from HealthKit
-(#222). Its App Store privacy label is Diagnostics and Usage Data, "Data Not Linked
-to You", not used for tracking.
+diagnostics and two feature counts to Sentry, with nothing that identifies a person or
+a phone and nothing from HealthKit (#222, #231). Its App Store privacy label is
+Diagnostics and Usage Data, "Data Not Linked to You", not used for tracking.
 
 - **Developer:** Jarl / [IAMJARL](https://iamjarl.com)
 - **Website:** [walkful.iamjarl.com](https://walkful.iamjarl.com)

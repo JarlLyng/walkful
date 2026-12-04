@@ -123,7 +123,7 @@ WALKFUL PRO (one-time purchase, no subscription)
 
 Walkful Pro supports Family Sharing, so one purchase covers everyone in your Family Sharing group.
 
-Your health data is read from Apple Health, used only on your device, and never sent, shared or sold. To fix bugs, Walkful sends anonymous crash reports and two usage counts, with no ID and nothing from Apple Health.
+Your health data is read from Apple Health, used only on your device, and never sent, shared or sold. To fix bugs, Walkful sends anonymous crash reports and two usage counts, with nothing that identifies you or your phone and nothing from Apple Health.
 
 Made by IAMJARL.
 ```
@@ -228,7 +228,7 @@ WALKFUL PRO (engangskøb, intet abonnement)
 
 Walkful Pro understøtter Family Sharing, så ét køb dækker alle i din familiedeling.
 
-Dine sundhedsdata læses fra Apple Health, bruges kun på din enhed og bliver aldrig sendt, delt eller solgt. For at rette fejl sender Walkful anonyme crashrapporter og to optællinger af brug, uden ID og uden noget fra Apple Health.
+Dine sundhedsdata læses fra Apple Health, bruges kun på din enhed og bliver aldrig sendt, delt eller solgt. For at rette fejl sender Walkful anonyme crashrapporter og to optællinger af brug, uden noget, der identificerer dig eller din telefon, og uden noget fra Apple Health.
 ```
 
 The CSV-export bullet is **new**. The live Danish description omits it while the English one
@@ -289,8 +289,9 @@ Please test the purchase via Sandbox.
 
 Privacy: health data is processed on-device and never transmitted. There are
 no accounts. The app sends anonymous crash reports, diagnostics and two usage
-counts to Sentry, with no identifier and nothing from HealthKit. App privacy
-label: Diagnostics and Usage Data, not linked to the user, not used for tracking.
+counts to Sentry, with nothing that identifies the user or the device and nothing
+from HealthKit. App privacy label: Diagnostics and Usage Data, not linked to the
+user, not used for tracking.
 ```
 
 ---
