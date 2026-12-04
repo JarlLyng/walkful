@@ -154,8 +154,9 @@ struct SettingsView: View {
                 Label("Your health data stays on your device", systemImage: "lock.fill")
                     .font(Tokens.TextStyle.subheadline)
                     .foregroundStyle(Tokens.Palette.textSecondary)
-                // Said plainly, where the user looks for it (#222).
-                Text("Walkful sends anonymous crash reports and two usage counts, so bugs get fixed. They carry no ID and nothing from Apple Health.")
+                // Said plainly, where the user looks for it (#222). Not "no ID": Sentry
+                // gives each launch random IDs, which identify no one (#231).
+                Text("Walkful sends anonymous crash reports and two usage counts, so bugs get fixed. Nothing in them identifies you or your phone, and none of it comes from Apple Health.")
                     .font(Tokens.TextStyle.caption)
                     .foregroundStyle(Tokens.Palette.textTertiary)
             } header: {
