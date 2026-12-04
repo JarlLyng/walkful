@@ -9,6 +9,7 @@ app the same look.
 - `raw/` — unretouched simulator captures, `<locale>-<screen>.png`
 - `manifest.json` — what gets composed: shot order, captions per locale, slot sizes
 - `1.1.3/` — the composed posters, one folder per locale (`en/`, `da/`)
+- `header/` holds the product page header, drawn by `scripts/appstore_header.py`. See `header/README.md`.
 
 Superseded release folders are deleted rather than kept. Git history has them.
 
