@@ -71,50 +71,25 @@ fun TodayScreen(
     onRetry: () -> Unit,
     onSample: (() -> Unit)?,
 ) {
-    Box(Modifier.fillMaxSize().background(Aurora.backdrop())) {
-        Column(
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .windowInsetsPadding(WindowInsets.safeDrawing)
-                .padding(horizontal = Spacing.lg, vertical = Spacing.md),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            // One readable column on tablets, unfolded phones and in landscape.
-            Column(
-                Modifier.widthIn(max = 560.dp).fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(Spacing.xl),
-            ) {
-                Header(state.date)
-                when (state.phase) {
-                    TodayState.Phase.LOADING -> Unit
-                    TodayState.Phase.READY -> Dashboard(state, onOpenHealthConnect)
-                    TodayState.Phase.CONNECT -> ConnectCard(onConnect)
-                    TodayState.Phase.UNAVAILABLE -> InfoCard(
-                        stringResource(R.string.unavailable_title),
-                        stringResource(R.string.unavailable_message),
-                    )
-                    TodayState.Phase.NEEDS_UPDATE -> InfoCard(
-                        stringResource(R.string.update_title),
-                        stringResource(R.string.update_message),
-                    )
-                    TodayState.Phase.FAILED -> InfoCard(
-                        stringResource(R.string.failed_title),
-                        stringResource(R.string.failed_message),
-                        action = stringResource(R.string.try_again) to onRetry,
-                    )
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    TextButton(onClick = onPrivacy) {
-                        Text(stringResource(R.string.privacy_link), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-                if (onSample != null) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                        // Debug builds only: no translation, never seen in a store build.
-                        TextButton(onClick = onSample) { Text("Write a sample month to Health Connect (debug)") }
-                    }
-                }
+    ScreenColumn {
+        Header(state.date)
+        when (state.phase) {
+            TodayState.Phase.LOADING -> Unit
+            TodayState.Phase.READY -> Dashboard(state, onOpenHealthConnect)
+            TodayState.Phase.CONNECT -> ConnectCard(onConnect)
+            TodayState.Phase.UNAVAILABLE -> HealthIssueCard(HealthIssue.UNAVAILABLE, onRetry)
+            TodayState.Phase.NEEDS_UPDATE -> HealthIssueCard(HealthIssue.NEEDS_UPDATE, onRetry)
+            TodayState.Phase.FAILED -> HealthIssueCard(HealthIssue.FAILED, onRetry)
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+            TextButton(onClick = onPrivacy) {
+                Text(stringResource(R.string.privacy_link), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        if (onSample != null) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                // Debug builds only: no translation, never seen in a store build.
+                TextButton(onClick = onSample) { Text("Write a sample year to Health Connect (debug)") }
             }
         }
     }
@@ -124,20 +99,7 @@ fun TodayScreen(
 private fun Header(date: LocalDate) {
     val locale = LocalLocale.current.platformLocale
     val pattern = DateFormat.getBestDateTimePattern(locale, "EEEdMMM")
-    Column {
-        Text(
-            stringResource(R.string.today),
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = Palette.Text.primary,
-            modifier = Modifier.semantics { heading() },
-        )
-        Text(
-            date.format(DateTimeFormatter.ofPattern(pattern, locale)),
-            style = MaterialTheme.typography.bodySmall,
-            color = Palette.Text.tertiary,
-        )
-    }
+    ScreenHeader(stringResource(R.string.today), date.format(DateTimeFormatter.ofPattern(pattern, locale)))
 }
 
 @Composable
@@ -289,27 +251,6 @@ private fun StatGrid(state: TodayState) {
     }
 }
 
-@Composable
-private fun StatChip(value: String, unit: String?, label: String, accent: Boolean = false) {
-    val shape = RoundedCornerShape(DesignTokens.Radius.md)
-    val fg = if (accent) Palette.primary else Palette.Text.primary
-    val secondary = if (accent) Palette.primary else Palette.Text.tertiary
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .background(if (accent) Palette.primarySubtle else Palette.Background.card, shape)
-            .border(0.5.dp, Palette.Border.subtle, shape)
-            .padding(Spacing.md)
-            .semantics(mergeDescendants = true) {},
-    ) {
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = fg)
-            if (unit != null) Text(unit, style = MaterialTheme.typography.bodySmall, color = secondary)
-        }
-        Text(label, style = MaterialTheme.typography.bodySmall, color = secondary)
-    }
-}
-
 /** The ring: a track and a gradient arc from the top, as the iOS ProgressRing. */
 @Composable
 private fun ProgressRing(progress: Float, modifier: Modifier = Modifier) {
@@ -336,61 +277,6 @@ private fun ProgressRing(progress: Float, modifier: Modifier = Modifier) {
     }
 }
 
-/** This week's days as bars, Monday first. Decorative: the total is shown as text. */
-@Composable
-private fun WeekBars(values: List<Int>, scaleMax: Int) {
-    val height = 56.dp
-    val brush = Aurora.bars()
-    Row(
-        Modifier.fillMaxWidth().height(height).clearAndSetSemantics {},
-        horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
-        verticalAlignment = Alignment.Bottom,
-    ) {
-        values.forEach { v ->
-            val h = maxOf(4.dp, height * (v.toFloat() / maxOf(scaleMax, 1)))
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(h)
-                    .background(brush, RoundedCornerShape(DesignTokens.Radius.sm)),
-            )
-        }
-    }
-}
-
-@Composable
-private fun Card(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(DesignTokens.Radius.lg)
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .background(Palette.Background.card, shape)
-            .border(0.5.dp, Palette.Border.subtle, shape)
-            .padding(Spacing.lg),
-    ) { content() }
-}
-
-@Composable
-private fun ConnectCard(onConnect: () -> Unit) {
-    Card {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
-            Text(
-                stringResource(R.string.connect_title),
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = Palette.Text.primary,
-            )
-            Text(stringResource(R.string.connect_message), style = MaterialTheme.typography.bodyMedium, color = Palette.Text.secondary)
-            Button(
-                onClick = onConnect,
-                modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
-                shape = RoundedCornerShape(DesignTokens.Radius.md),
-                colors = ButtonDefaults.buttonColors(containerColor = Palette.primary, contentColor = Palette.onPrimary),
-            ) { Text(stringResource(R.string.continue_button)) }
-        }
-    }
-}
-
 @Composable
 private fun NoDataHint(onOpenHealthConnect: () -> Unit) {
     Card {
@@ -409,17 +295,3 @@ private fun NoDataHint(onOpenHealthConnect: () -> Unit) {
     }
 }
 
-@Composable
-private fun InfoCard(title: String, message: String, action: Pair<String, () -> Unit>? = null) {
-    Card {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = Palette.Text.primary)
-            Text(message, style = MaterialTheme.typography.bodyMedium, color = Palette.Text.secondary)
-            if (action != null) {
-                TextButton(onClick = action.second) {
-                    Text(action.first, fontWeight = FontWeight.SemiBold, color = Palette.primary)
-                }
-            }
-        }
-    }
-}
