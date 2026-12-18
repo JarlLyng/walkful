@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today">I dag</string>
+    <string name="of_goal">af %1$s</string>
+    <string name="ring_label">%1$s af %2$s skridt i dag</string>
+    <plurals name="ring_value">
+        <item quantity="one">%1$d procent af dit mål</item>
+        <item quantity="other">%1$d procent af dit mål</item>
+    </plurals>
+    <string name="goal_reached">Målet er nået i dag</string>
+
+    <string name="meaning_zone">I zonen der er forbundet med ca. 47 % lavere dødelighed.</string>
+    <string name="meaning_benefits">Over 5.000. Det er her gevinsten for alvor sætter ind.</string>
+    <string name="meaning_on_your_way">Hvert skridt tæller. Du er godt på vej.</string>
+    <string name="meaning_begin">Hvert skridt tæller. Lad os komme i gang.</string>
+
+    <string name="stat_distance">distance</string>
+    <string name="stat_active">aktiv</string>
+    <string name="stat_floors">etager</string>
+    <string name="stat_week_avg">uge-gns.</string>
+    <string name="unit_km">km</string>
+    <string name="unit_mi">mi</string>
+    <string name="unit_min">min</string>
+
+    <string name="this_week">Denne uge</string>
+    <string name="steps_count">%1$s skridt</string>
+    <string name="no_steps_this_week">Ingen skridt endnu i denne uge.</string>
+    <plurals name="streak">
+        <item quantity="one">%d-dags stime</item>
+        <item quantity="other">%d-dages stime</item>
+    </plurals>
+    <plurals name="best_streak">
+        <item quantity="one">Din bedste er %d dag.</item>
+        <item quantity="other">Din bedste er %d dage.</item>
+    </plurals>
+
+    <string name="connect_title">Læs dine skridt fra Health Connect</string>
+    <string name="connect_message">Walkful viser dagens fremskridt ud fra skridtene i Health Connect. Dine sundhedsdata forlader aldrig din telefon.</string>
+    <string name="continue_button">Fortsæt</string>
+
+    <string name="no_data_title">Kan du ikke se dine skridt?</string>
+    <string name="no_data_message">Walkful læser dine skridt fra Health Connect. Tjek, at Walkful må læse dem der, og at din telefon eller dit urs app skriver skridt til Health Connect.</string>
+    <string name="open_health_connect">Åbn Health Connect</string>
+
+    <string name="unavailable_title">Health Connect findes ikke</string>
+    <string name="unavailable_message">Denne telefon har ikke Health Connect, så Walkful har ingen skridt at læse.</string>
+    <string name="update_title">Health Connect skal opdateres</string>
+    <string name="update_message">Opdater telefonens systemsoftware for at bruge Health Connect, og åbn så Walkful igen.</string>
+    <string name="failed_title">Kunne ikke læse dine skridt</string>
+    <string name="failed_message">Health Connect svarede ikke lige nu.</string>
+    <string name="try_again">Prøv igen</string>
+
+    <string name="privacy_link">Privatliv</string>
+    <string name="privacy_title">Dine sundhedsdata</string>
+    <string name="privacy_body">Walkful læser dine skridt, din distance, dine etager og dine aktive minutter fra Health Connect, kun med din tilladelse, for at vise dit fremskridt. Den regner det hele ud på telefonen og gemmer intet af det. Intet fra Health Connect bliver sendt nogen steder, delt eller solgt, og Walkful har ingen konti.</string>
+    <string name="privacy_policy">Læs privatlivspolitikken (på engelsk)</string>
+</resources>

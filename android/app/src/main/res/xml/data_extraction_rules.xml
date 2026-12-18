@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's backup and device transfer copy the settings file and nothing else: the goal and
+     similar choices, as iOS restores them (the owner, 2026-12-18). Health data isn't stored by
+     Walkful at all; it is read from Health Connect each time. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="settings.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="settings.xml" />
+    </device-transfer>
+</data-extraction-rules>

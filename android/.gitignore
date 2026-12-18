@@ -1,0 +1,10 @@
+# Gradle and Android Studio output
+.gradle/
+build/
+.idea/
+*.iml
+.kotlin/
+captures/
+
+# The SDK path and the Sentry DSN (sentry.dsn) stay on this Mac.
+local.properties
