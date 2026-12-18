@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Walkful</string>
+
+    <string name="today">Today</string>
+    <string name="of_goal">of %1$s</string>
+    <string name="ring_label">%1$s of %2$s steps today</string>
+    <plurals name="ring_value">
+        <item quantity="one">%1$d percent of your goal</item>
+        <item quantity="other">%1$d percent of your goal</item>
+    </plurals>
+    <string name="goal_reached">Goal reached today</string>
+
+    <string name="meaning_zone">In the zone linked to ~47% lower mortality.</string>
+    <string name="meaning_benefits">Past 5,000, where the real benefits kick in.</string>
+    <string name="meaning_on_your_way">Every step counts. You\'re on your way.</string>
+    <string name="meaning_begin">Every step counts. Let\'s begin.</string>
+
+    <string name="stat_distance">distance</string>
+    <string name="stat_active">active</string>
+    <string name="stat_floors">floors</string>
+    <string name="stat_week_avg">week avg</string>
+    <string name="unit_km">km</string>
+    <string name="unit_mi">mi</string>
+    <string name="unit_min">min</string>
+
+    <string name="this_week">This week</string>
+    <string name="steps_count">%1$s steps</string>
+    <string name="no_steps_this_week">No steps yet this week.</string>
+    <plurals name="streak">
+        <item quantity="one">%d-day streak</item>
+        <item quantity="other">%d-day streak</item>
+    </plurals>
+    <plurals name="best_streak">
+        <item quantity="one">Your best is %d day.</item>
+        <item quantity="other">Your best is %d days.</item>
+    </plurals>
+
+    <string name="connect_title">Read your steps from Health Connect</string>
+    <string name="connect_message">Walkful shows today\'s progress from the steps in Health Connect. Your health data never leaves your phone.</string>
+    <string name="continue_button">Continue</string>
+
+    <string name="no_data_title">Not seeing your steps?</string>
+    <string name="no_data_message">Walkful reads your steps from Health Connect. Check that Walkful may read them there, and that your phone or your watch\'s app writes steps to Health Connect.</string>
+    <string name="open_health_connect">Open Health Connect</string>
+
+    <string name="unavailable_title">Health Connect unavailable</string>
+    <string name="unavailable_message">This phone doesn\'t offer Health Connect, so Walkful has no steps to read.</string>
+    <string name="update_title">Health Connect needs an update</string>
+    <string name="update_message">Update your phone\'s system software to use Health Connect, then open Walkful again.</string>
+    <string name="failed_title">Couldn\'t read your steps</string>
+    <string name="failed_message">Health Connect didn\'t answer just now.</string>
+    <string name="try_again">Try again</string>
+
+    <string name="privacy_link">Privacy</string>
+    <string name="privacy_title">Your health data</string>
+    <string name="privacy_body">Walkful reads your steps, distance, floors and active minutes from Health Connect, only with your permission, to show your progress. It works everything out on your phone and stores none of it. Nothing from Health Connect is sent anywhere, shared or sold, and Walkful has no accounts.</string>
+    <string name="privacy_policy">Read the privacy policy</string>
+</resources>

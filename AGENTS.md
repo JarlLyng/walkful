@@ -92,11 +92,12 @@ tracked in the hub's Walkful backlog; fold it into the next touch.
 - No ads, no subscription, no tracking. **Sentry is the only third-party SDK**, for anonymous crash reports, MetricKit diagnostics and two counts, under the portfolio's anonymous recipe (`docs/SENTRY.md`). No other analytics SDK, no session replay, no screenshots, no installation or device ID.
 - No social features, leaderboards, friends or challenges (you compete with your own records).
 - **No standalone Apple Watch app or complication yet** — Watch data flows in via Apple Health, but there is no Watch target.
-- No Android, no GPS route/map tracking, no calorie/diet tracking.
+- No Android release yet: the Android app in `android/` is being built (#234) and is not on Google Play. No GPS route/map tracking, no calorie/diet tracking.
 - No languages beyond English and Danish (the app UI ships both; the marketing site has a `/da/` page).
 
 ## Requirements
 - iOS 18+. Xcode 26+, [XcodeGen](https://github.com/yonaskolb/XcodeGen) (`brew install xcodegen`).
+- Android: JDK 17 and the Android SDK; the Gradle wrapper is in `android/` (see the Android section).
 
 ## Build & run
 - `project.yml` is the **source of truth**; `Walkful.xcodeproj` is generated and git-ignored.
@@ -111,3 +112,51 @@ tracked in the hub's Walkful backlog; fold it into the next touch.
 - Design tokens come from the `IAMJARLDesignTokens` SPM package (Aurora layer on top). No hardcoded colors/spacing/radius/type.
 - Privacy-first by architecture: HealthKit is **read-only**, and health data never leaves the device. **Nothing read from HealthKit or derived from it** (steps, distance, goals, streaks, dates) may go into any Sentry event, breadcrumb, tag, attribute or count. Telemetry changes go through `Core/Diagnostics/Telemetry.swift` and `docs/SENTRY.md`, and a new kind of data needs `PrivacyInfo.xcprivacy`, the privacy policy and the store label changed with it.
 - SwiftUI + SwiftData + HealthKit + StoreKit 2 + WidgetKit + BackgroundTasks. iOS 18 minimum.
+
+## Android (in development, #234)
+
+The Android app lives in `android/` and is not released. Its scope is the owner's, set in #234:
+every iOS feature that Health Connect and Android can feed. Today is built; Insights, the coach,
+widgets, nudges, CSV export, the share card, Pro and Sentry follow.
+
+- **Toolchain:** Kotlin and Jetpack Compose, AGP 9.5 and Gradle 9.9, JDK 17. compileSdk 37.1,
+  targetSdk 36, minSdk 34. Package `com.iamjarl.walkful`.
+- **Build & test:** `cd android && ./gradlew :core:testDebugUnitTest :app:assembleDebug :app:lintDebug`.
+  `android/core` is the step logic in plain Kotlin, ported from `HealthKitService` (streaks, the
+  recent average, the adapted goal, the meaning line) with the same test cases as
+  `HealthStatsTests`. A change to that logic on one platform goes to the other in the same PR.
+  CI: `.github/workflows/android.yml`, on pull requests that touch `android/`.
+- **Design tokens:** `android/app/src/main/kotlin/com/iamjarl/design/DesignTokens.kt` is
+  iamjarl-design's `dist/kotlin/DesignTokens.kt` (v1.41.0), copied unedited. Update it by copying a
+  newer release, never by editing it. `Theme.kt` holds the Aurora gradients, the same values as iOS.
+- **Health Connect, read only.** Android 14 and newer only, so Health Connect is always part of the
+  system and counts the phone's own steps. The store build asks for these, each for a figure on
+  screen and each justified in Play's Health apps declaration:
+  - `READ_STEPS`, `READ_DISTANCE`, `READ_FLOORS_CLIMBED`: Today's ring and figures.
+  - `READ_ACTIVITY_INTENSITY`: active minutes, asked for only when the phone's Health Connect has
+    the feature.
+  - `READ_HEALTH_DATA_HISTORY`: streaks, the year and records reach further back than the 30 days
+    Health Connect allows by default.
+  - Later, with their features: `READ_RESTING_HEART_RATE` and `READ_VO2_MAX` (Insights),
+    `READ_HEALTH_DATA_IN_BACKGROUND` (widgets, nudges).
+  - **Not `READ_EXERCISE`.** Activity intensity already gives active minutes, the counterpart of
+    Apple's exercise minutes. Exercise sessions would be one more permission to justify for a figure
+    the app already has.
+  - **`connect-client` 1.2.0-alpha06**, because activity intensity exists only from 1.2.0. Move to
+    the stable 1.2.0 when Google ships it.
+- **Write permissions are debug only.** `android/app/src/debug` writes a month of sample walks to an
+  emulator's Health Connect (an emulator has no steps) and holds the write permissions. The release
+  source set has a no-op, so a store build can't write to Health Connect.
+- **No `INTERNET` permission yet.** It comes with Sentry, under the same rules as iOS: nothing read
+  from Health Connect, or worked out from it, in any event, breadcrumb, tag, attribute or count.
+- **Backup:** on, for the settings file only (`res/xml/data_extraction_rules.xml`), the owner's
+  choice. The app stores no health data; it reads Health Connect each time.
+- **Signing:** the upload key stays outside the repo, on the owner's Mac. Release builds without
+  `WALKFUL_UPLOAD_STORE` and `WALKFUL_UPLOAD_PASSWORD` in the environment are unsigned. Uploads to
+  Play need the owner's OK.
+
+### Features that do NOT exist on Android
+- No walking steadiness (Health Connect has no such type), and no walking speed as iOS shows it.
+- No Lock Screen widgets.
+- No Android 13 or older.
+- Without the history permission, nothing older than 30 days before the first grant.
