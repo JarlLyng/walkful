@@ -116,15 +116,15 @@ tracked in the hub's Walkful backlog; fold it into the next touch.
 ## Android (in development, #234)
 
 The Android app lives in `android/` and is not released. Its scope is the owner's, set in #234:
-every iOS feature that Health Connect and Android can feed. Today is built; Insights, the coach,
-widgets, nudges, CSV export, the share card, Pro and Sentry follow.
+every iOS feature that Health Connect and Android can feed. Today and Insights are built; the
+coach, widgets, nudges, CSV export, the share card, Pro and Sentry follow.
 
 - **Toolchain:** Kotlin and Jetpack Compose, AGP 9.5 and Gradle 9.9, JDK 17. compileSdk 37.1,
   targetSdk 36, minSdk 34. Package `com.iamjarl.walkful`.
 - **Build & test:** `cd android && ./gradlew :core:testDebugUnitTest :app:assembleDebug :app:lintDebug`.
   `android/core` is the step logic in plain Kotlin, ported from `HealthKitService` (streaks, the
   recent average, the adapted goal, the meaning line) with the same test cases as
-  `HealthStatsTests`. A change to that logic on one platform goes to the other in the same PR.
+  `HealthStatsTests`, plus Insights' longevity zone, best time of day and month change. A change to that logic on one platform goes to the other in the same PR.
   CI: `.github/workflows/android.yml`, on pull requests that touch `android/`.
 - **Design tokens:** `android/app/src/main/kotlin/com/iamjarl/design/DesignTokens.kt` is
   iamjarl-design's `dist/kotlin/DesignTokens.kt` (v1.41.0), copied unedited. Update it by copying a
@@ -137,15 +137,17 @@ widgets, nudges, CSV export, the share card, Pro and Sentry follow.
     the feature.
   - `READ_HEALTH_DATA_HISTORY`: streaks, the year and records reach further back than the 30 days
     Health Connect allows by default.
-  - Later, with their features: `READ_RESTING_HEART_RATE` and `READ_VO2_MAX` (Insights),
-    `READ_HEALTH_DATA_IN_BACKGROUND` (widgets, nudges).
+  - `READ_RESTING_HEART_RATE`, `READ_VO2_MAX`: Insights' fitness figures, when a watch or another
+    app writes them.
+  - Later, with their features: `READ_HEALTH_DATA_IN_BACKGROUND` (widgets, nudges).
   - **Not `READ_EXERCISE`.** Activity intensity already gives active minutes, the counterpart of
     Apple's exercise minutes. Exercise sessions would be one more permission to justify for a figure
     the app already has.
   - **`connect-client` 1.2.0-alpha06**, because activity intensity exists only from 1.2.0. Move to
     the stable 1.2.0 when Google ships it.
-- **Write permissions are debug only.** `android/app/src/debug` writes a month of sample walks to an
-  emulator's Health Connect (an emulator has no steps) and holds the write permissions. The release
+- **Write permissions are debug only.** `android/app/src/debug` writes a year of sample walks, with
+  resting heart rate and VO₂max, to an emulator's Health Connect (an emulator has no steps) and
+  holds the write permissions. The release
   source set has a no-op, so a store build can't write to Health Connect.
 - **No `INTERNET` permission yet.** It comes with Sentry, under the same rules as iOS: nothing read
   from Health Connect, or worked out from it, in any event, breadcrumb, tag, attribute or count.
@@ -154,6 +156,8 @@ widgets, nudges, CSV export, the share card, Pro and Sentry follow.
 - **Signing:** the upload key stays outside the repo, on the owner's Mac. Release builds without
   `WALKFUL_UPLOAD_STORE` and `WALKFUL_UPLOAD_PASSWORD` in the environment are unsigned. Uploads to
   Play need the owner's OK.
+- **Pro until Play Billing exists:** a store build is never Pro, so Insights shows its locked
+  example. A debug build has a Pro switch at the bottom of Insights (`src/debug/DebugPro.kt`).
 
 ### Features that do NOT exist on Android
 - No walking steadiness (Health Connect has no such type), and no walking speed as iOS shows it.

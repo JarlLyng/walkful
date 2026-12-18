@@ -5,7 +5,9 @@ import androidx.health.connect.client.records.ActivityIntensityRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
 import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.Vo2MaxRecord
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.units.Length
 import java.time.LocalDate
@@ -14,8 +16,9 @@ import java.time.ZonedDateTime
 import kotlin.random.Random
 
 /**
- * Debug builds only: writes five weeks of made-up walks to Health Connect, so Today can be checked
- * on an emulator, which has no steps of its own. The write permissions are in src/debug's manifest
+ * Debug builds only: writes a year of made-up walks to Health Connect, with a resting heart rate and
+ * a VO2max now and then, so Today and Insights can be checked on an emulator, which has no steps of
+ * its own. The write permissions are in src/debug's manifest
  * only; a store build has neither them nor this code. Each record has a fixed client ID, so writing
  * again replaces the sample instead of adding to it.
  */
@@ -27,9 +30,11 @@ object SampleSteps {
         add(HealthPermission.getWritePermission(DistanceRecord::class))
         add(HealthPermission.getWritePermission(FloorsClimbedRecord::class))
         if (health.hasActivityIntensity) add(HealthPermission.getWritePermission(ActivityIntensityRecord::class))
+        add(HealthPermission.getWritePermission(RestingHeartRateRecord::class))
+        add(HealthPermission.getWritePermission(Vo2MaxRecord::class))
     }
 
-    suspend fun write(health: Health, days: Int = 35) {
+    suspend fun write(health: Health, days: Int = 365) {
         val zone = ZoneId.systemDefault()
         val now = ZonedDateTime.now(zone)
         val today = now.toLocalDate()
@@ -58,6 +63,21 @@ object SampleSteps {
                     )
                 }
             }
+        }
+        // A resting heart rate each morning of the last two weeks, and a VO2max every 10 days.
+        for (back in 13 downTo 0) {
+            val morning = today.minusDays(back.toLong()).atTime(6, 30).atZone(zone)
+            if (morning.isAfter(now)) continue
+            val bpm = 56L + Random(back).nextInt(6)
+            records += RestingHeartRateRecord(morning.toInstant(), morning.offset, bpm, Metadata.manualEntry("sample-rhr-$back", 1))
+        }
+        for (back in 80 downTo 0 step 10) {
+            val time = today.minusDays(back.toLong()).atTime(7, 0).atZone(zone)
+            if (time.isAfter(now)) continue
+            records += Vo2MaxRecord(
+                time.toInstant(), time.offset, Metadata.manualEntry("sample-vo2-$back", 1),
+                41.0 + back % 3, Vo2MaxRecord.MEASUREMENT_METHOD_OTHER,
+            )
         }
         records.chunked(500).forEach { health.healthConnect.insertRecords(it) }
     }

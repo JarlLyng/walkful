@@ -7,14 +7,25 @@ import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.ActivityIntensityRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.FloorsClimbedRecord
+import androidx.health.connect.client.records.RestingHeartRateRecord
 import androidx.health.connect.client.records.StepsRecord
+import androidx.health.connect.client.records.Vo2MaxRecord
+import androidx.health.connect.client.request.AggregateGroupByDurationRequest
 import androidx.health.connect.client.request.AggregateGroupByPeriodRequest
 import androidx.health.connect.client.request.AggregateRequest
+import androidx.health.connect.client.request.ReadRecordsRequest
 import androidx.health.connect.client.time.TimeRangeFilter
 import com.iamjarl.walkful.core.DayStat
+import com.iamjarl.walkful.core.Insights
+import com.iamjarl.walkful.core.TimeOfDay
+import java.time.DayOfWeek
+import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Period
+import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
+import kotlinx.coroutines.CancellationException
 
 /**
  * Reads steps and activity from Health Connect. Read only: Walkful never writes to Health Connect
@@ -63,6 +74,8 @@ class Health(private val context: Context) {
         add(HealthPermission.getReadPermission(DistanceRecord::class))
         add(HealthPermission.getReadPermission(FloorsClimbedRecord::class))
         if (hasActivityIntensity) add(HealthPermission.getReadPermission(ActivityIntensityRecord::class))
+        add(RESTING_HEART_RATE)
+        add(VO2_MAX)
         if (hasHistoryFeature) add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
     }
 
@@ -137,10 +150,124 @@ class Health(private val context: Context) {
             .toList()
     }
 
+    /**
+     * Insights' slower figures, as the iOS app's loadDetailMetrics. Each is null when its permission
+     * isn't granted or no app has written it, and Insights then leaves its card out.
+     */
+    data class Detail(
+        val lifetimeDistanceMeters: Double?,
+        val bestTime: TimeOfDay?,
+        /** Active minutes in each of the last four ISO weeks, oldest first. */
+        val activeMinutesByWeek: List<Int>?,
+        val restingHeartRate: Int?,
+        val vo2Max: Double?,
+        val mostFloorsInADay: Int?,
+    )
+
+    suspend fun detail(granted: Set<String>, now: LocalDateTime = LocalDateTime.now()): Detail {
+        val today = now.toLocalDate()
+        return Detail(
+            lifetimeDistanceMeters = orNull(DISTANCE in granted) { lifetimeDistance(now) },
+            bestTime = orNull(STEPS in granted) { bestTimeOfDay(now) },
+            activeMinutesByWeek = orNull(INTENSITY in granted && hasActivityIntensity) { activeMinutesByWeek(now) },
+            restingHeartRate = orNull(RESTING_HEART_RATE in granted) { restingHeartRate(today, now) },
+            vo2Max = orNull(VO2_MAX in granted) { vo2Max(now) },
+            mostFloorsInADay = orNull(FLOORS in granted) { mostFloorsInADay(today, now) },
+        )
+    }
+
+    /** One figure: null without its permission, and null if its read fails, so the others still show. */
+    private suspend fun <T> orNull(allowed: Boolean, read: suspend () -> T?): T? {
+        if (!allowed) return null
+        return try {
+            read()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** All the distance Health Connect holds. With the history permission that is everything. */
+    private suspend fun lifetimeDistance(now: LocalDateTime): Double? =
+        client.aggregate(AggregateRequest(setOf(DistanceRecord.DISTANCE_TOTAL), TimeRangeFilter.before(now)))[
+            DistanceRecord.DISTANCE_TOTAL
+        ]?.inMeters
+
+    /** The part of the day with the most steps over the last 14 days, from steps per hour. */
+    private suspend fun bestTimeOfDay(now: LocalDateTime): TimeOfDay? {
+        val zone = ZoneId.systemDefault()
+        val start = now.toLocalDate().minusDays(14).atStartOfDay(zone).toInstant()
+        val buckets = client.aggregateGroupByDuration(
+            AggregateGroupByDurationRequest(
+                metrics = setOf(StepsRecord.COUNT_TOTAL),
+                timeRangeFilter = TimeRangeFilter.between(start, now.atZone(zone).toInstant()),
+                timeRangeSlicer = Duration.ofHours(1),
+            ),
+        )
+        val byHour = buckets.groupBy({ it.startTime.atZone(zone).hour }, { it.result[StepsRecord.COUNT_TOTAL] ?: 0L })
+            .mapValues { it.value.sum() }
+        return TimeOfDay.best(byHour)
+    }
+
+    private suspend fun activeMinutesByWeek(now: LocalDateTime): List<Int> {
+        val today = now.toLocalDate()
+        val from = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(3)
+        val buckets = client.aggregateGroupByPeriod(
+            AggregateGroupByPeriodRequest(
+                metrics = setOf(ActivityIntensityRecord.DURATION_TOTAL),
+                timeRangeFilter = TimeRangeFilter.between(from.atStartOfDay(), now),
+                timeRangeSlicer = Period.ofDays(1),
+            ),
+        )
+        val byDay = buckets.associate {
+            it.startTime.toLocalDate() to (it.result[ActivityIntensityRecord.DURATION_TOTAL]?.toMinutes() ?: 0L).toInt()
+        }
+        return Insights.weekTotals(byDay, weeks = 4, today = today)
+    }
+
+    /** The average resting heart rate over the last 7 days. */
+    private suspend fun restingHeartRate(today: LocalDate, now: LocalDateTime): Int? =
+        client.aggregate(
+            AggregateRequest(setOf(RestingHeartRateRecord.BPM_AVG), TimeRangeFilter.between(today.minusDays(7).atStartOfDay(), now)),
+        )[RestingHeartRateRecord.BPM_AVG]?.toInt()?.takeIf { it > 0 }
+
+    /** The average VO2max over the last 90 days. Health Connect has no aggregate for it, so it reads the records. */
+    private suspend fun vo2Max(now: LocalDateTime): Double? {
+        val values = mutableListOf<Double>()
+        var pageToken: String? = null
+        do {
+            val response = client.readRecords(
+                ReadRecordsRequest(
+                    recordType = Vo2MaxRecord::class,
+                    timeRangeFilter = TimeRangeFilter.between(now.minusDays(90), now),
+                    pageToken = pageToken,
+                ),
+            )
+            values += response.records.map { it.vo2MillilitersPerMinuteKilogram }
+            pageToken = response.pageToken
+        } while (pageToken != null)
+        return values.takeIf { it.isNotEmpty() }?.average()
+    }
+
+    /** The most floors in one day over the last 371 days, as on iOS. Null when no app wrote any. */
+    private suspend fun mostFloorsInADay(today: LocalDate, now: LocalDateTime): Int? {
+        val buckets = client.aggregateGroupByPeriod(
+            AggregateGroupByPeriodRequest(
+                metrics = setOf(FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL),
+                timeRangeFilter = TimeRangeFilter.between(today.minusDays(371).atStartOfDay(), now),
+                timeRangeSlicer = Period.ofDays(1),
+            ),
+        )
+        return buckets.mapNotNull { it.result[FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL] }.maxOrNull()?.toInt()
+    }
+
     companion object {
         val STEPS = HealthPermission.getReadPermission(StepsRecord::class)
         val DISTANCE = HealthPermission.getReadPermission(DistanceRecord::class)
         val FLOORS = HealthPermission.getReadPermission(FloorsClimbedRecord::class)
         val INTENSITY = HealthPermission.getReadPermission(ActivityIntensityRecord::class)
+        val RESTING_HEART_RATE = HealthPermission.getReadPermission(RestingHeartRateRecord::class)
+        val VO2_MAX = HealthPermission.getReadPermission(Vo2MaxRecord::class)
     }
 }
