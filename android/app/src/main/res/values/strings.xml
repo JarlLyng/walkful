@@ -54,6 +54,87 @@
 
     <string name="privacy_link">Privacy</string>
     <string name="privacy_title">Your health data</string>
-    <string name="privacy_body">Walkful reads your steps, distance, floors and active minutes from Health Connect, only with your permission, to show your progress. It works everything out on your phone and stores none of it. Nothing from Health Connect is sent anywhere, shared or sold, and Walkful has no accounts.</string>
+    <string name="privacy_body">Walkful reads your steps, distance, floors, active minutes, resting heart rate and VO₂max from Health Connect, only with your permission, to show your progress. It works everything out on your phone and stores none of it. Nothing from Health Connect is sent anywhere, shared or sold, and Walkful has no accounts.</string>
     <string name="privacy_policy">Read the privacy policy</string>
+
+    <!-- Insights -->
+    <string name="insights">Insights</string>
+    <string name="range_week">Week</string>
+    <string name="range_month">Month</string>
+    <string name="range_year">Year</string>
+    <string name="trend_no_data">No data yet</string>
+    <string name="trend_avg_day">Steps · avg %1$s/day</string>
+    <string name="trend_avg_month">Steps · avg %1$s/month</string>
+    <string name="trend_by_month">Steps · by month</string>
+    <string name="consistency">Consistency</string>
+    <plurals name="days_at_goal">
+        <item quantity="one">%1$d of %2$d day at goal</item>
+        <item quantity="other">%1$d of %2$d days at goal</item>
+    </plurals>
+
+    <string name="action_streak_title">Keep your streak alive</string>
+    <string name="action_streak">You\'re on a %1$d-day streak. Your best is %2$d. A walk today keeps it going.</string>
+    <string name="action_streak_best">You\'re on a %1$d-day streak, your best ever. A walk today keeps it going.</string>
+    <string name="action_best_time_title">Your best time</string>
+    <string name="time_night">Late night</string>
+    <string name="time_morning">Mornings</string>
+    <string name="time_afternoon">Afternoons</string>
+    <string name="time_evening">Evenings</string>
+    <string name="time_night_message">You move most late at night. Planning a walk then makes it easier to hit your goal.</string>
+    <string name="time_morning_message">You move most in the mornings. Planning a walk then makes it easier to hit your goal.</string>
+    <string name="time_afternoon_message">You move most in the afternoons. Planning a walk then makes it easier to hit your goal.</string>
+    <string name="time_evening_message">You move most in the evenings. Planning a walk then makes it easier to hit your goal.</string>
+
+    <string name="longevity_title">Longevity zone</string>
+    <string name="longevity_summary">%1$s steps/day · %2$s</string>
+    <string name="longevity_base">Building a base</string>
+    <string name="longevity_base_detail">Every step above sedentary is associated with lower risk. Small, steady increases add up.</string>
+    <string name="longevity_benefits">Benefits are kicking in</string>
+    <string name="longevity_benefits_detail">Around 5,000+ steps a day is associated with meaningfully lower all-cause mortality in large studies.</string>
+    <string name="longevity_strong">Strong-benefit zone</string>
+    <string name="longevity_strong_detail" formatted="false">About 7,000 steps a day is associated with roughly 40–50% lower mortality risk versus very low activity, in large observational studies.</string>
+    <string name="longevity_plateau">Near the plateau</string>
+    <string name="longevity_plateau_detail">Past ~7,500–10,000 steps the curve flattens. Extra steps add little further mortality benefit, though they\'re perfectly fine.</string>
+    <string name="longevity_footnote">Associations from observational research, not medical advice. The curve flattens past ~7,500–10,000 steps.</string>
+
+    <string name="chip_best_time">best time</string>
+    <string name="chip_longest_streak">longest streak</string>
+    <plurals name="days_unit">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
+    <plurals name="days_count">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+
+    <string name="fitness_title">Fitness</string>
+    <string name="vo2_label">cardio (VO₂max)</string>
+    <string name="resting_hr_label">resting HR</string>
+    <string name="unit_bpm">bpm</string>
+    <string name="brisk_title">Brisk minutes · last 4 weeks</string>
+    <string name="brisk_empty">No active minutes recorded yet.</string>
+
+    <string name="records">Records</string>
+    <string name="record_best_day">Best day</string>
+    <string name="record_best_week">Best week</string>
+    <string name="record_best_month">Best month</string>
+    <string name="record_longest_streak">Longest streak</string>
+    <string name="record_most_floors">Most floors</string>
+
+    <string name="this_month">This month</string>
+    <string name="recap_first">Your first month of data. Every step counts.</string>
+    <string name="recap_up">Up %1$d%% on last month.</string>
+    <string name="recap_down">Down %1$d%% on last month. Keep going.</string>
+    <string name="lifetime_title">Lifetime distance</string>
+    <string name="distance_value">%1$s %2$s</string>
+    <plurals name="marathons">
+        <item quantity="one">That\'s %d marathon. Keep wending.</item>
+        <item quantity="other">That\'s %d marathons. Keep wending.</item>
+    </plurals>
+
+    <string name="example">Example</string>
+    <string name="locked_title">This is your year, once you unlock Pro</string>
+    <string name="locked_body">A consistency heatmap of every day, week and month trends, your records, fitness and the longevity zone. Built from the history already in Health Connect, so it fills in from day one. A one-time unlock, no subscription.</string>
+    <string name="loading_insights">Loading your insights</string>
 </resources>

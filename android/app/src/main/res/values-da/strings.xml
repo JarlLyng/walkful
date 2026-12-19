@@ -52,6 +52,87 @@
 
     <string name="privacy_link">Privatliv</string>
     <string name="privacy_title">Dine sundhedsdata</string>
-    <string name="privacy_body">Walkful læser dine skridt, din distance, dine etager og dine aktive minutter fra Health Connect, kun med din tilladelse, for at vise dit fremskridt. Den regner det hele ud på telefonen og gemmer intet af det. Intet fra Health Connect bliver sendt nogen steder, delt eller solgt, og Walkful har ingen konti.</string>
+    <string name="privacy_body">Walkful læser dine skridt, din distance, dine etager, dine aktive minutter, din hvilepuls og dit kondital fra Health Connect, kun med din tilladelse, for at vise dit fremskridt. Den regner det hele ud på telefonen og gemmer intet af det. Intet fra Health Connect bliver sendt nogen steder, delt eller solgt, og Walkful har ingen konti.</string>
     <string name="privacy_policy">Læs privatlivspolitikken (på engelsk)</string>
+
+    <!-- Insights -->
+    <string name="insights">Indsigter</string>
+    <string name="range_week">Uge</string>
+    <string name="range_month">Måned</string>
+    <string name="range_year">År</string>
+    <string name="trend_no_data">Ingen data endnu</string>
+    <string name="trend_avg_day">Skridt · gns. %1$s/dag</string>
+    <string name="trend_avg_month">Skridt · gns. %1$s/måned</string>
+    <string name="trend_by_month">Skridt · pr. måned</string>
+    <string name="consistency">Konsistens</string>
+    <plurals name="days_at_goal">
+        <item quantity="one">%1$d af %2$d dag i mål</item>
+        <item quantity="other">%1$d af %2$d dage i mål</item>
+    </plurals>
+
+    <string name="action_streak_title">Hold din stime i gang</string>
+    <string name="action_streak">Du er på en %1$d-dages stime. Din bedste er %2$d. En gåtur i dag holder den i gang.</string>
+    <string name="action_streak_best">Du er på en %1$d-dages stime, din bedste nogensinde. En gåtur i dag holder den i gang.</string>
+    <string name="action_best_time_title">Dit bedste tidspunkt</string>
+    <string name="time_night">Sen aften</string>
+    <string name="time_morning">Formiddage</string>
+    <string name="time_afternoon">Eftermiddage</string>
+    <string name="time_evening">Aftener</string>
+    <string name="time_night_message">Du bevæger dig mest sent om natten. Planlægger du en gåtur der, bliver målet nemmere at nå.</string>
+    <string name="time_morning_message">Du bevæger dig mest om formiddagen. Planlægger du en gåtur der, bliver målet nemmere at nå.</string>
+    <string name="time_afternoon_message">Du bevæger dig mest om eftermiddagen. Planlægger du en gåtur der, bliver målet nemmere at nå.</string>
+    <string name="time_evening_message">Du bevæger dig mest om aftenen. Planlægger du en gåtur der, bliver målet nemmere at nå.</string>
+
+    <string name="longevity_title">Langtidszone</string>
+    <string name="longevity_summary">%1$s skridt/dag · %2$s</string>
+    <string name="longevity_base">Du bygger et fundament</string>
+    <string name="longevity_base_detail">Hvert skridt ud over stillesiddende er forbundet med lavere risiko. Små, stabile forbedringer lægger sig sammen.</string>
+    <string name="longevity_benefits">Gevinsten sætter ind</string>
+    <string name="longevity_benefits_detail">Omkring 5.000 skridt om dagen eller mere er i store studier forbundet med markant lavere dødelighed.</string>
+    <string name="longevity_strong">Zone med stor gevinst</string>
+    <string name="longevity_strong_detail" formatted="false">Cirka 7.000 skridt om dagen er i store observationsstudier forbundet med omkring 40 til 50 % lavere dødelighedsrisiko sammenlignet med meget lav aktivitet.</string>
+    <string name="longevity_plateau">Tæt på plateauet</string>
+    <string name="longevity_plateau_detail">Efter cirka 7.500 til 10.000 skridt flader kurven ud. Flere skridt giver kun lidt yderligere gevinst, men de er helt fine.</string>
+    <string name="longevity_footnote">Sammenhænge fra observationsstudier, ikke lægefaglige råd. Kurven flader ud efter ca. 7.500 til 10.000 skridt.</string>
+
+    <string name="chip_best_time">bedste tidspunkt</string>
+    <string name="chip_longest_streak">længste stime</string>
+    <plurals name="days_unit">
+        <item quantity="one">dag</item>
+        <item quantity="other">dage</item>
+    </plurals>
+    <plurals name="days_count">
+        <item quantity="one">%d dag</item>
+        <item quantity="other">%d dage</item>
+    </plurals>
+
+    <string name="fitness_title">Kondition</string>
+    <string name="vo2_label">kondital (VO₂max)</string>
+    <string name="resting_hr_label">hvilepuls</string>
+    <string name="unit_bpm">slag/min</string>
+    <string name="brisk_title">Raske minutter · seneste 4 uger</string>
+    <string name="brisk_empty">Der er endnu ikke registreret aktive minutter.</string>
+
+    <string name="records">Rekorder</string>
+    <string name="record_best_day">Bedste dag</string>
+    <string name="record_best_week">Bedste uge</string>
+    <string name="record_best_month">Bedste måned</string>
+    <string name="record_longest_streak">Længste stime</string>
+    <string name="record_most_floors">Flest etager</string>
+
+    <string name="this_month">Denne måned</string>
+    <string name="recap_first">Din første måned med data. Hvert skridt tæller.</string>
+    <string name="recap_up">Op %1$d %% i forhold til sidste måned.</string>
+    <string name="recap_down">Ned %1$d %% i forhold til sidste måned. Bliv ved.</string>
+    <string name="lifetime_title">Distance i alt</string>
+    <string name="distance_value">%1$s %2$s</string>
+    <plurals name="marathons">
+        <item quantity="one">Det er %d maraton. Bliv ved med at gå.</item>
+        <item quantity="other">Det er %d maratoner. Bliv ved med at gå.</item>
+    </plurals>
+
+    <string name="example">Eksempel</string>
+    <string name="locked_title">Sådan ser dit år ud, når du låser Pro op</string>
+    <string name="locked_body">Et konsistens-heatmap over hver dag, tendenser for uge og måned, dine rekorder, din kondition og langtidszonen. Bygget på den historik, der allerede ligger i Health Connect, så det er fyldt ud fra dag ét. Et engangskøb, intet abonnement.</string>
+    <string name="loading_insights">Henter dine indsigter</string>
 </resources>
