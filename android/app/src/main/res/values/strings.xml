@@ -137,4 +137,43 @@
     <string name="locked_title">This is your year, once you unlock Pro</string>
     <string name="locked_body">A consistency heatmap of every day, week and month trends, your records, fitness and the longevity zone. Built from the history already in Health Connect, so it fills in from day one. A one-time unlock, no subscription.</string>
     <string name="loading_insights">Loading your insights</string>
+
+    <!-- The interval-walking coach (Pro), with the iOS wording. -->
+    <string name="coach_card_title">Start an interval walk</string>
+    <string name="coach_card_subtitle">3 min easy / 3 min brisk. Boost your fitness</string>
+    <string name="coach_title">Interval walk</string>
+    <string name="coach_intro">Alternate easy and brisk walking. A few brisk intervals can meaningfully boost your fitness. No running, no lycra required.</string>
+    <plurals name="coach_rounds">
+        <item quantity="one">%d round · 3 min easy / 3 min brisk</item>
+        <item quantity="other">%d rounds · 3 min easy / 3 min brisk</item>
+    </plurals>
+    <string name="coach_fewer_rounds">Fewer rounds</string>
+    <string name="coach_more_rounds">More rounds</string>
+    <plurals name="coach_about_brisk">
+        <item quantity="one">About %d brisk minute total.</item>
+        <item quantity="other">About %d brisk minutes total.</item>
+    </plurals>
+    <string name="coach_start">Start</string>
+    <string name="coach_not_now">Not now</string>
+    <string name="coach_pro">The interval walk comes with Walkful Pro, a one-time unlock.</string>
+    <string name="coach_round">Round %1$d of %2$d</string>
+    <string name="coach_easy">Easy</string>
+    <string name="coach_brisk">Brisk</string>
+    <string name="coach_paused">Paused</string>
+    <plurals name="coach_ring_label">
+        <item quantity="one">%1$s phase, %2$d second left, round %3$d of %4$d</item>
+        <item quantity="other">%1$s phase, %2$d seconds left, round %3$d of %4$d</item>
+    </plurals>
+    <string name="coach_cues_off">Allow physical activity in Settings to feel the cues with your phone locked.</string>
+    <string name="coach_open_settings">Open Settings</string>
+    <string name="coach_pause">Pause</string>
+    <string name="coach_resume">Resume</string>
+    <string name="coach_end">End</string>
+    <string name="coach_nice_walk">Nice walk!</string>
+    <plurals name="coach_completed">
+        <item quantity="one">You completed %1$d brisk interval, about %2$d brisk minutes. Every step counts.</item>
+        <item quantity="other">You completed %1$d brisk intervals, about %2$d brisk minutes. Every step counts.</item>
+    </plurals>
+    <string name="coach_done">Done</string>
+    <string name="coach_channel">Interval walk</string>
 </resources>

@@ -135,4 +135,43 @@
     <string name="locked_title">Sådan ser dit år ud, når du låser Pro op</string>
     <string name="locked_body">Et konsistens-heatmap over hver dag, tendenser for uge og måned, dine rekorder, din kondition og langtidszonen. Bygget på den historik, der allerede ligger i Health Connect, så det er fyldt ud fra dag ét. Et engangskøb, intet abonnement.</string>
     <string name="loading_insights">Henter dine indsigter</string>
+
+    <!-- Coachen til intervalgang (Pro), med teksterne fra iOS. -->
+    <string name="coach_card_title">Start en intervalgåtur</string>
+    <string name="coach_card_subtitle">3 min roligt / 3 min raskt. Styrk din kondition</string>
+    <string name="coach_title">Intervalgåtur</string>
+    <string name="coach_intro">Skift mellem roligt og raskt tempo. Nogle få raske intervaller kan mærkbart styrke din kondition, uden løb og uden lycra.</string>
+    <plurals name="coach_rounds">
+        <item quantity="one">%d runde · 3 min roligt / 3 min raskt</item>
+        <item quantity="other">%d runder · 3 min roligt / 3 min raskt</item>
+    </plurals>
+    <string name="coach_fewer_rounds">Færre runder</string>
+    <string name="coach_more_rounds">Flere runder</string>
+    <plurals name="coach_about_brisk">
+        <item quantity="one">Cirka %d rask minut i alt.</item>
+        <item quantity="other">Cirka %d raske minutter i alt.</item>
+    </plurals>
+    <string name="coach_start">Start</string>
+    <string name="coach_not_now">Ikke nu</string>
+    <string name="coach_pro">Intervalgåturen hører til Walkful Pro, et engangskøb.</string>
+    <string name="coach_round">Runde %1$d af %2$d</string>
+    <string name="coach_easy">Roligt</string>
+    <string name="coach_brisk">Raskt</string>
+    <string name="coach_paused">På pause</string>
+    <plurals name="coach_ring_label">
+        <item quantity="one">%1$s-fase, %2$d sekund tilbage, runde %3$d af %4$d</item>
+        <item quantity="other">%1$s-fase, %2$d sekunder tilbage, runde %3$d af %4$d</item>
+    </plurals>
+    <string name="coach_cues_off">Tillad fysisk aktivitet i Indstillinger for at mærke signalerne, når telefonen er låst.</string>
+    <string name="coach_open_settings">Åbn Indstillinger</string>
+    <string name="coach_pause">Pause</string>
+    <string name="coach_resume">Fortsæt</string>
+    <string name="coach_end">Afslut</string>
+    <string name="coach_nice_walk">God tur!</string>
+    <plurals name="coach_completed">
+        <item quantity="one">Du gennemførte %1$d raskt interval, cirka %2$d raske minutter. Hvert skridt tæller.</item>
+        <item quantity="other">Du gennemførte %1$d raske intervaller, cirka %2$d raske minutter. Hvert skridt tæller.</item>
+    </plurals>
+    <string name="coach_done">Færdig</string>
+    <string name="coach_channel">Intervalgåtur</string>
 </resources>

@@ -26,6 +26,8 @@ import java.time.Period
 import java.time.ZoneId
 import java.time.temporal.TemporalAdjusters
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Reads steps and activity from Health Connect. Read only: Walkful never writes to Health Connect
@@ -40,9 +42,10 @@ class Health(private val context: Context) {
 
     enum class Availability { AVAILABLE, NEEDS_UPDATE, UNAVAILABLE }
 
-    fun availability(): Availability {
+    /** Off the main thread, as the reads below: it asks the package manager before it answers. */
+    suspend fun availability(): Availability = io {
         val status = HealthConnectClient.getSdkStatus(context)
-        return if (status == HealthConnectClient.SDK_AVAILABLE) {
+        if (status == HealthConnectClient.SDK_AVAILABLE) {
             Availability.AVAILABLE
         } else if (status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) {
             Availability.NEEDS_UPDATE
@@ -79,7 +82,10 @@ class Health(private val context: Context) {
         if (hasHistoryFeature) add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
     }
 
-    suspend fun granted(): Set<String> = client.permissionController.getGrantedPermissions()
+    // Health Connect's calls run off the main thread: some ask the system synchronously before they
+    // suspend (the granted permissions ask the package manager), and a busy system then holds the
+    // screen still long enough for an ANR. That happened at launch on a loaded emulator.
+    suspend fun granted(): Set<String> = io { client.permissionController.getGrantedPermissions() }
 
     /** Today's figures. A figure is null when its permission isn't granted or no app wrote it today. */
     data class Today(
@@ -89,7 +95,7 @@ class Health(private val context: Context) {
         val activeMinutes: Int?,
     )
 
-    suspend fun today(granted: Set<String>, now: LocalDateTime = LocalDateTime.now()): Today {
+    suspend fun today(granted: Set<String>, now: LocalDateTime = LocalDateTime.now()): Today = io {
         val metrics = buildSet {
             add(StepsRecord.COUNT_TOTAL)
             if (DISTANCE in granted) add(DistanceRecord.DISTANCE_TOTAL)
@@ -99,7 +105,7 @@ class Health(private val context: Context) {
         val result = client.aggregate(
             AggregateRequest(metrics, TimeRangeFilter.between(now.toLocalDate().atStartOfDay(), now)),
         )
-        return Today(
+        return@io Today(
             steps = (result[StepsRecord.COUNT_TOTAL] ?: 0L).toInt(),
             distanceMeters = result[DistanceRecord.DISTANCE_TOTAL]?.inMeters,
             floors = result[FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL]?.toInt(),
@@ -110,20 +116,20 @@ class Health(private val context: Context) {
     /** Which of today's optional figures any app has written in the last 30 days, so Today can hide the rest. */
     data class Sources(val distance: Boolean, val floors: Boolean, val activeMinutes: Boolean)
 
-    suspend fun sources(granted: Set<String>, today: LocalDate = LocalDate.now()): Sources {
+    suspend fun sources(granted: Set<String>, today: LocalDate = LocalDate.now()): Sources = io {
         val metrics = buildSet {
             if (DISTANCE in granted) add(DistanceRecord.DISTANCE_TOTAL)
             if (FLOORS in granted) add(FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL)
             if (INTENSITY in granted && hasActivityIntensity) add(ActivityIntensityRecord.DURATION_TOTAL)
         }
-        if (metrics.isEmpty()) return Sources(distance = false, floors = false, activeMinutes = false)
+        if (metrics.isEmpty()) return@io Sources(distance = false, floors = false, activeMinutes = false)
         val result = client.aggregate(
             AggregateRequest(
                 metrics,
                 TimeRangeFilter.between(today.minusDays(30).atStartOfDay(), today.plusDays(1).atStartOfDay()),
             ),
         )
-        return Sources(
+        return@io Sources(
             distance = DistanceRecord.DISTANCE_TOTAL in result,
             floors = FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL in result,
             activeMinutes = ActivityIntensityRecord.DURATION_TOTAL in result,
@@ -134,7 +140,7 @@ class Health(private val context: Context) {
      * Steps per calendar day from [from] to today, every day present (0 where no app wrote steps), as
      * the iOS app's daily history is. Health Connect leaves empty days out of its buckets.
      */
-    suspend fun dailySteps(from: LocalDate, now: LocalDateTime = LocalDateTime.now()): List<DayStat> {
+    suspend fun dailySteps(from: LocalDate, now: LocalDateTime = LocalDateTime.now()): List<DayStat> = io {
         val buckets = client.aggregateGroupByPeriod(
             AggregateGroupByPeriodRequest(
                 metrics = setOf(StepsRecord.COUNT_TOTAL),
@@ -144,7 +150,7 @@ class Health(private val context: Context) {
         )
         val byDay = buckets.associate { it.startTime.toLocalDate() to (it.result[StepsRecord.COUNT_TOTAL] ?: 0L).toInt() }
         val today = now.toLocalDate()
-        return generateSequence(from) { it.plusDays(1) }
+        return@io generateSequence(from) { it.plusDays(1) }
             .takeWhile { !it.isAfter(today) }
             .map { DayStat(it, byDay[it] ?: 0) }
             .toList()
@@ -164,9 +170,9 @@ class Health(private val context: Context) {
         val mostFloorsInADay: Int?,
     )
 
-    suspend fun detail(granted: Set<String>, now: LocalDateTime = LocalDateTime.now()): Detail {
+    suspend fun detail(granted: Set<String>, now: LocalDateTime = LocalDateTime.now()): Detail = io {
         val today = now.toLocalDate()
-        return Detail(
+        return@io Detail(
             lifetimeDistanceMeters = orNull(DISTANCE in granted) { lifetimeDistance(now) },
             bestTime = orNull(STEPS in granted) { bestTimeOfDay(now) },
             activeMinutesByWeek = orNull(INTENSITY in granted && hasActivityIntensity) { activeMinutesByWeek(now) },
@@ -175,6 +181,8 @@ class Health(private val context: Context) {
             mostFloorsInADay = orNull(FLOORS in granted) { mostFloorsInADay(today, now) },
         )
     }
+
+    private suspend fun <T> io(block: suspend () -> T): T = withContext(Dispatchers.IO) { block() }
 
     /** One figure: null without its permission, and null if its read fails, so the others still show. */
     private suspend fun <T> orNull(allowed: Boolean, read: suspend () -> T?): T? {

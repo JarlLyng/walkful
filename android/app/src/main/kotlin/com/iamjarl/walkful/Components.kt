@@ -1,5 +1,7 @@
 package com.iamjarl.walkful
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,11 +27,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -222,6 +228,32 @@ fun InfoCard(title: String, message: String, action: Pair<String, () -> Unit>? =
                     Text(action.first, fontWeight = FontWeight.SemiBold, color = Palette.primary)
                 }
             }
+        }
+    }
+}
+
+/** The ring: a track and a gradient arc from the top, as the iOS ProgressRing. Decorative: say the value in words. */
+@Composable
+fun ProgressRing(progress: Float, modifier: Modifier = Modifier) {
+    // Compose follows the system's animation scale, so "Remove animations" stops this too.
+    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), tween(600), label = "ring")
+    val colors = Aurora.ring()
+    val track = Aurora.ringTrack()
+    Canvas(modifier) {
+        val stroke = 12.dp.toPx()
+        val inset = stroke / 2
+        val arcSize = Size(size.width - stroke, size.height - stroke)
+        drawCircle(track, radius = (size.minDimension - stroke) / 2, style = Stroke(stroke))
+        if (animated > 0f) {
+            drawArc(
+                brush = Brush.linearGradient(colors, start = Offset.Zero, end = Offset(size.width, size.height)),
+                startAngle = -90f,
+                sweepAngle = 360f * animated,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = Stroke(stroke, cap = StrokeCap.Round),
+            )
         }
     }
 }

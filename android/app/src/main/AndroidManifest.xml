@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Walkful reads from Health Connect and writes nothing to it. Each permission below is for a figure
-     the app shows, and each one is justified in Play's Health apps declaration (#234). No INTERNET
-     permission: this build sends nothing anywhere. -->
+<!-- Walkful reads from Health Connect and writes nothing to it. Each Health Connect permission below is
+     for a figure the app shows, and each one is justified in Play's Health apps declaration (#234). No
+     INTERNET permission: this build sends nothing anywhere. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Today: steps, distance, floors and active minutes. -->
@@ -14,6 +14,18 @@
     <uses-permission android:name="android.permission.health.READ_VO2_MAX" />
     <!-- Streaks, the year and the records reach further back than Health Connect's 30 days. -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
+
+    <!-- The interval-walking coach (Pro) keeps a walk going with the phone locked in a pocket: a health
+         foreground service with an ongoing notification, a wake lock while the walk runs, and a
+         vibration at each change of pace. Physical activity is the permission Android asks of a
+         health service before it starts; the coach reads nothing with it. Play's foreground service
+         declaration covers the health type. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_HEALTH" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
         android:allowBackup="true"
@@ -53,6 +65,11 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
+
+        <service
+            android:name=".CoachService"
+            android:exported="false"
+            android:foregroundServiceType="health" />
     </application>
 
 </manifest>
