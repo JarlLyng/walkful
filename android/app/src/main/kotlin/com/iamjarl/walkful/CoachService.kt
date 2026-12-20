@@ -33,7 +33,9 @@ import kotlinx.coroutines.launch
  * Nothing here reads or writes Health Connect.
  */
 class CoachService : Service() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    // Off the main thread, as the coach's ticks: posting the notification and holding the wake lock
+    // ask the system, which must not wait on the screen, nor the screen on it.
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var wakeLock: PowerManager.WakeLock? = null
     private var observing = false
 
@@ -95,6 +97,7 @@ class CoachService : Service() {
     }
 
     /** A partial wake lock for the rest of the walk and a minute more, never longer. */
+    @Synchronized
     private fun hold(walk: IntervalWalk) {
         release()
         val lock = getSystemService(PowerManager::class.java)
@@ -103,6 +106,7 @@ class CoachService : Service() {
         wakeLock = lock
     }
 
+    @Synchronized
     private fun release() {
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null

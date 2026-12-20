@@ -17,6 +17,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 
 /**
@@ -39,19 +41,23 @@ object Coach {
     /** Set by the coach screen while it is on screen, so the end of a walk isn't also a notification. */
     @Volatile var onScreen = false
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    // The ticks and their vibrations run off the main thread, so a screen that is slow to draw
+    // can't hold a cue back. Every change to the walk is an atomic update of the state.
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Started and cancelled on the main thread only: by the screen and by the service's actions. */
     private var ticking: Job? = null
 
     private fun now() = SystemClock.elapsedRealtime()
 
     fun setRounds(count: Int) {
-        state.value = state.value.withRounds(count)
+        state.update { it.withRounds(count) }
     }
 
     /** Starts a walk. [phaseSeconds] is shorter only for checking the coach in a debug build. */
     fun start(context: Context, phaseSeconds: Int = IntervalWalk.PHASE_SECONDS) {
         val app = context.applicationContext
-        state.value = state.value.copy(easySeconds = phaseSeconds, briskSeconds = phaseSeconds).start(now())
+        state.update { it.copy(easySeconds = phaseSeconds, briskSeconds = phaseSeconds).start(now()) }
         CoachService.clearFinished(app)
         Haptics.tap(app)
         runTicks(app)
@@ -60,20 +66,21 @@ object Coach {
     }
 
     fun togglePause(context: Context) {
-        state.value = state.value.togglePause(now())
-        if (state.value.isRunning) runTicks(context.applicationContext) else ticking?.cancel()
+        val walk = state.updateAndGet { it.togglePause(now()) }
+        if (walk.isRunning) runTicks(context.applicationContext) else ticking?.cancel()
     }
 
+    /** Ends the walk early: back to the plan. */
     fun stop() {
         ticking?.cancel()
-        state.value = state.value.stop()
+        state.update { it.stop() }
     }
 
     /** After the finished screen: ready for the next walk, with the same number of rounds. */
     fun done(context: Context) {
         CoachService.clearFinished(context.applicationContext)
         ticking?.cancel()
-        state.value = IntervalWalk(rounds = state.value.rounds)
+        state.update { it.stop() }
     }
 
     /**
@@ -110,9 +117,10 @@ object Coach {
     }
 
     private fun tick(app: Context) {
-        val step = state.value.tick(now())
-        state.value = step.walk
-        step.cue?.let { Haptics.cue(app, it) }
+        var cue: IntervalWalk.Cue? = null
+        // update may run the block again if the walk changed meanwhile; the cue is from the last run.
+        state.update { walk -> walk.tick(now()).also { cue = it.cue }.walk }
+        cue?.let { Haptics.cue(app, it) }
     }
 }
 

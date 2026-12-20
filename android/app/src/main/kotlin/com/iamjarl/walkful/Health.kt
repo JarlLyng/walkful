@@ -42,9 +42,10 @@ class Health(private val context: Context) {
 
     enum class Availability { AVAILABLE, NEEDS_UPDATE, UNAVAILABLE }
 
-    fun availability(): Availability {
+    /** Off the main thread, as the reads below: it asks the package manager before it answers. */
+    suspend fun availability(): Availability = io {
         val status = HealthConnectClient.getSdkStatus(context)
-        return if (status == HealthConnectClient.SDK_AVAILABLE) {
+        if (status == HealthConnectClient.SDK_AVAILABLE) {
             Availability.AVAILABLE
         } else if (status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED) {
             Availability.NEEDS_UPDATE
@@ -83,7 +84,7 @@ class Health(private val context: Context) {
 
     // Health Connect's calls run off the main thread: some ask the system synchronously before they
     // suspend (the granted permissions ask the package manager), and a busy system then holds the
-    // screen still long enough for an ANR.
+    // screen still long enough for an ANR. That happened at launch on a loaded emulator.
     suspend fun granted(): Set<String> = io { client.permissionController.getGrantedPermissions() }
 
     /** Today's figures. A figure is null when its permission isn't granted or no app wrote it today. */

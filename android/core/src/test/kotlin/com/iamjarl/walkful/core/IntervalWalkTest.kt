@@ -48,10 +48,13 @@ class IntervalWalkTest {
 
     @Test
     fun stopResetsTheWalk() {
-        val walk = IntervalWalk().start(t0).stop()
+        val walk = IntervalWalk(rounds = 6, easySeconds = 10, briskSeconds = 10).start(t0).stop()
         assertFalse(walk.hasStarted)
         assertFalse(walk.isRunning)
         assertFalse(walk.isFinished)
+        assertEquals(6, walk.rounds)
+        assertEquals(IntervalWalk.PHASE_SECONDS, walk.easySeconds)
+        assertEquals(IntervalWalk.PHASE_SECONDS, walk.briskSeconds)
     }
 
     @Test

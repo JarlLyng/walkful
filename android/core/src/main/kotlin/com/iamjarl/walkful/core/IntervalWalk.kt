@@ -64,8 +64,8 @@ data class IntervalWalk(
         else -> copy(phaseEnd = now + remaining * 1_000L, isRunning = true)
     }
 
-    fun stop(): IntervalWalk =
-        copy(hasStarted = false, isRunning = false, isFinished = false, phaseEnd = null)
+    /** Back to the plan, with the same number of rounds. The phases are back to their full length. */
+    fun stop(): IntervalWalk = IntervalWalk(rounds = rounds)
 
     /**
      * Brings the walk up to [now]: advances every phase that has ended and updates [remaining].
