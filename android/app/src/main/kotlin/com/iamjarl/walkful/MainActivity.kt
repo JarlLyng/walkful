@@ -1,12 +1,18 @@
 package com.iamjarl.walkful
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.health.connect.HealthConnectManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -22,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,8 +42,10 @@ import androidx.compose.ui.unit.dp
 import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.iamjarl.design.DesignTokens.Palette
+import com.iamjarl.walkful.core.IntervalWalk
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -47,7 +56,8 @@ private enum class Tab(val label: Int, val icon: Int) {
 }
 
 /**
- * Walkful on Android (#234): Today and Insights so far; the rest of the agreed scope follows.
+ * Walkful on Android (#234): Today, Insights and the interval-walking coach so far; the rest of the
+ * agreed scope follows.
  * Colours, spacing and type come from the IAMJARL design tokens (Theme.kt).
  */
 class MainActivity : ComponentActivity() {
@@ -84,6 +94,56 @@ class MainActivity : ComponentActivity() {
                             Tab.INSIGHTS -> insights.refresh()
                         }
                     }
+                }
+
+                // The coach covers the tabs while it is open, and always while a walk is on, as the
+                // full-screen coach on iOS. A walk goes on in the background; back leaves it be.
+                val walk by Coach.walk.collectAsStateWithLifecycle()
+                val cuesUnavailable by Coach.cuesUnavailable.collectAsStateWithLifecycle()
+                var coachOpen by rememberSaveable { mutableStateOf(false) }
+                var phaseSeconds by rememberSaveable { mutableIntStateOf(IntervalWalk.PHASE_SECONDS) }
+                // Physical activity lets the walk run in a pocket, notifications show it there. The
+                // walk starts whatever the answer, as on iOS.
+                val askForCoach = rememberLauncherForActivityResult(RequestMultiplePermissions()) {
+                    Coach.start(this@MainActivity, phaseSeconds)
+                }
+                if (coachOpen || walk.hasStarted) {
+                    BackHandler(enabled = !walk.hasStarted) { coachOpen = false }
+                    Box(Modifier.fillMaxSize().background(Aurora.backdrop())) {
+                        CoachScreen(
+                            walk = walk,
+                            isPro = isPro,
+                            cuesUnavailable = cuesUnavailable,
+                            onRounds = Coach::setRounds,
+                            onStart = { seconds ->
+                                val missing = COACH_PERMISSIONS.filter {
+                                    checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED
+                                }
+                                if (missing.isEmpty()) {
+                                    Coach.start(this@MainActivity, seconds)
+                                } else {
+                                    phaseSeconds = seconds
+                                    askForCoach.launch(missing.toTypedArray())
+                                }
+                            },
+                            onTogglePause = { Coach.togglePause(this@MainActivity) },
+                            onEnd = {
+                                Coach.stop()
+                                coachOpen = false
+                            },
+                            onDone = {
+                                Coach.done(this@MainActivity)
+                                coachOpen = false
+                            },
+                            onClose = { coachOpen = false },
+                            onOpenSettings = {
+                                startActivity(
+                                    Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)),
+                                )
+                            },
+                        )
+                    }
+                    return@WalkfulTheme
                 }
 
                 val connect = { askHealthConnect.launch(today.health.permissions()) }
@@ -124,6 +184,8 @@ class MainActivity : ComponentActivity() {
                                         } else {
                                             null
                                         },
+                                        isPro = isPro,
+                                        onCoach = { coachOpen = true },
                                     )
                                     Tab.INSIGHTS -> InsightsScreen(
                                         state = insights.state,
@@ -145,6 +207,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private val COACH_PERMISSIONS = listOf(Manifest.permission.ACTIVITY_RECOGNITION, Manifest.permission.POST_NOTIFICATIONS)
 
 @Composable
 private fun TabBar(selected: Tab, onSelect: (Tab) -> Unit) {

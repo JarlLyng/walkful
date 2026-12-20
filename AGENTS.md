@@ -116,15 +116,16 @@ tracked in the hub's Walkful backlog; fold it into the next touch.
 ## Android (in development, #234)
 
 The Android app lives in `android/` and is not released. Its scope is the owner's, set in #234:
-every iOS feature that Health Connect and Android can feed. Today and Insights are built; the
-coach, widgets, nudges, CSV export, the share card, Pro and Sentry follow.
+every iOS feature that Health Connect and Android can feed. Today, Insights and the interval-walking
+coach are built; widgets, nudges, CSV export, the share card, Pro and Sentry follow.
 
 - **Toolchain:** Kotlin and Jetpack Compose, AGP 9.5 and Gradle 9.9, JDK 17. compileSdk 37.1,
   targetSdk 36, minSdk 34. Package `com.iamjarl.walkful`.
 - **Build & test:** `cd android && ./gradlew :core:testDebugUnitTest :app:assembleDebug :app:lintDebug`.
   `android/core` is the step logic in plain Kotlin, ported from `HealthKitService` (streaks, the
   recent average, the adapted goal, the meaning line) with the same test cases as
-  `HealthStatsTests`, plus Insights' longevity zone, best time of day and month change. A change to that logic on one platform goes to the other in the same PR.
+  `HealthStatsTests`, plus Insights' longevity zone, best time of day and month change, and the
+  interval walk's timing (`IntervalWalk`, with the cases of `IntervalCoachTests`). A change to that logic on one platform goes to the other in the same PR.
   CI: `.github/workflows/android.yml`, on pull requests that touch `android/`.
 - **Design tokens:** `android/app/src/main/kotlin/com/iamjarl/design/DesignTokens.kt` is
   iamjarl-design's `dist/kotlin/DesignTokens.kt` (v1.41.0), copied unedited. Update it by copying a
@@ -145,6 +146,17 @@ coach, widgets, nudges, CSV export, the share card, Pro and Sentry follow.
     the app already has.
   - **`connect-client` 1.2.0-alpha06**, because activity intensity exists only from 1.2.0. Move to
     the stable 1.2.0 when Google ships it.
+- **The coach is a `health` foreground service** (`CoachService`), so a walk keeps going with the
+  phone locked in a pocket. It shows the walk in an ongoing notification with pause and end, holds a
+  partial wake lock while the walk runs, and vibrates at each change of pace: three short for brisk,
+  one long for easy. Its permissions, asked for when a walk starts:
+  - `ACTIVITY_RECOGNITION` ("physical activity"): Android's condition for starting a health service.
+    The coach reads nothing with it. Without it the walk runs only while the app is open, and the
+    coach says so.
+  - `POST_NOTIFICATIONS`: the ongoing notification. Without it the walk still runs and vibrates.
+  - `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_HEALTH`, `WAKE_LOCK`, `VIBRATE`: granted at install.
+  - Play's foreground service declaration for the health type, with a video of the coach, is the
+    owner's to file before the closed test.
 - **Write permissions are debug only.** `android/app/src/debug` writes a year of sample walks, with
   resting heart rate and VO₂max, to an emulator's Health Connect (an emulator has no steps) and
   holds the write permissions. The release
@@ -162,5 +174,6 @@ coach, widgets, nudges, CSV export, the share card, Pro and Sentry follow.
 ### Features that do NOT exist on Android
 - No walking steadiness (Health Connect has no such type), and no walking speed as iOS shows it.
 - No Lock Screen widgets.
+- No coach cues as notifications: the coach vibrates instead, from its foreground service.
 - No Android 13 or older.
 - Without the history permission, nothing older than 30 days before the first grant.

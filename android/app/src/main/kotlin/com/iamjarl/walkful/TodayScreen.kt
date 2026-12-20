@@ -6,6 +6,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -33,14 +35,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -70,12 +75,14 @@ fun TodayScreen(
     onPrivacy: () -> Unit,
     onRetry: () -> Unit,
     onSample: (() -> Unit)?,
+    isPro: Boolean,
+    onCoach: () -> Unit,
 ) {
     ScreenColumn {
         Header(state.date)
         when (state.phase) {
             TodayState.Phase.LOADING -> Unit
-            TodayState.Phase.READY -> Dashboard(state, onOpenHealthConnect)
+            TodayState.Phase.READY -> Dashboard(state, onOpenHealthConnect, isPro, onCoach)
             TodayState.Phase.CONNECT -> ConnectCard(onConnect)
             TodayState.Phase.UNAVAILABLE -> HealthIssueCard(HealthIssue.UNAVAILABLE, onRetry)
             TodayState.Phase.NEEDS_UPDATE -> HealthIssueCard(HealthIssue.NEEDS_UPDATE, onRetry)
@@ -103,7 +110,7 @@ private fun Header(date: LocalDate) {
 }
 
 @Composable
-private fun Dashboard(state: TodayState, onOpenHealthConnect: () -> Unit) {
+private fun Dashboard(state: TodayState, onOpenHealthConnect: () -> Unit, isPro: Boolean, onCoach: () -> Unit) {
     val today = state.today ?: return
     val history = state.history ?: return
     val goal = state.goal
@@ -164,6 +171,8 @@ private fun Dashboard(state: TodayState, onOpenHealthConnect: () -> Unit) {
     if (today.steps == 0 && history.recentDays(30).all { it.steps == 0 }) NoDataHint(onOpenHealthConnect)
 
     StatGrid(state)
+
+    CoachCard(isPro, onCoach)
 
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -251,29 +260,36 @@ private fun StatGrid(state: TodayState) {
     }
 }
 
-/** The ring: a track and a gradient arc from the top, as the iOS ProgressRing. */
+/** The way into the interval walk, as on iOS: open for Pro, with a lock otherwise. */
 @Composable
-private fun ProgressRing(progress: Float, modifier: Modifier = Modifier) {
-    // Compose follows the system's animation scale, so "Remove animations" stops this too.
-    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), tween(600), label = "ring")
-    val colors = Aurora.ring()
-    val track = Aurora.ringTrack()
-    Canvas(modifier) {
-        val stroke = 12.dp.toPx()
-        val inset = stroke / 2
-        val arcSize = Size(size.width - stroke, size.height - stroke)
-        drawCircle(track, radius = (size.minDimension - stroke) / 2, style = Stroke(stroke))
-        if (animated > 0f) {
-            drawArc(
-                brush = Brush.linearGradient(colors, start = Offset.Zero, end = Offset(size.width, size.height)),
-                startAngle = -90f,
-                sweepAngle = 360f * animated,
-                useCenter = false,
-                topLeft = Offset(inset, inset),
-                size = arcSize,
-                style = Stroke(stroke, cap = StrokeCap.Round),
+private fun CoachCard(isPro: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(DesignTokens.Radius.lg)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(Palette.primary.copy(alpha = 0.10f), shape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(Spacing.lg),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.md),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(painterResource(R.drawable.ic_tab_today), contentDescription = null, tint = Palette.primary, modifier = Modifier.size(24.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.coach_card_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = Palette.Text.primary,
             )
+            Text(stringResource(R.string.coach_card_subtitle), style = MaterialTheme.typography.bodyMedium, color = Palette.Text.secondary)
         }
+        Icon(
+            painterResource(if (isPro) R.drawable.ic_chevron_right else R.drawable.ic_lock),
+            contentDescription = null,
+            tint = Palette.Text.tertiary,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
