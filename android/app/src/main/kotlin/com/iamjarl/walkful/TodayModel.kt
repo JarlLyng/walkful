@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.iamjarl.walkful.core.StepHistory
+import com.iamjarl.walkful.core.WidgetSnapshot
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -66,6 +67,8 @@ class TodayModel(app: Application) : AndroidViewModel(app) {
             val history = StepHistory(health.dailySteps(from, now), day)
             val sources = health.sources(granted, day)
             state = TodayState(TodayState.Phase.READY, today, history, sources, goal, imperial, day)
+            // The widgets show what Today just read, as on iOS.
+            Widgets.publish(getApplication(), WidgetSnapshot(today.steps, goal, day, history.recentDays(7).map { it.steps }))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

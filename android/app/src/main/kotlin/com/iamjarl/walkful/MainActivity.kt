@@ -46,6 +46,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.iamjarl.design.DesignTokens.Palette
 import com.iamjarl.walkful.core.IntervalWalk
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -56,8 +58,8 @@ private enum class Tab(val label: Int, val icon: Int) {
 }
 
 /**
- * Walkful on Android (#234): Today, Insights and the interval-walking coach so far; the rest of the
- * agreed scope follows.
+ * Walkful on Android (#234): Today, Insights, the interval-walking coach and the Home Screen widgets
+ * so far; the rest of the agreed scope follows.
  * Colours, spacing and type come from the IAMJARL design tokens (Theme.kt).
  */
 class MainActivity : ComponentActivity() {
@@ -68,6 +70,12 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         ProStatus.load(this)
+        // The widgets' background refresh runs while one is on the Home Screen, and their pictures
+        // in the widget picker are set once per version. Off the main thread: both ask the system.
+        lifecycleScope.launch(Dispatchers.Default) {
+            Widgets.checkRefresh(this@MainActivity)
+            Widgets.publishPreviews(this@MainActivity)
+        }
         setContent {
             WalkfulTheme {
                 var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }

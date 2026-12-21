@@ -68,6 +68,9 @@ class Health(private val context: Context) {
     /** Reading more than 30 days before the first grant needs the history permission. */
     private val hasHistoryFeature: Boolean get() = available(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY)
 
+    /** The widgets' refresh reads while Walkful isn't open, which needs the background permission. */
+    private val hasBackgroundFeature: Boolean get() = available(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND)
+
     /**
      * What Walkful asks for. Each one is declared in the manifest and justified in Play's Health
      * apps declaration, so the list holds only what a feature reads.
@@ -80,6 +83,7 @@ class Health(private val context: Context) {
         add(RESTING_HEART_RATE)
         add(VO2_MAX)
         if (hasHistoryFeature) add(HealthPermission.PERMISSION_READ_HEALTH_DATA_HISTORY)
+        if (hasBackgroundFeature) add(BACKGROUND)
     }
 
     // Health Connect's calls run off the main thread: some ask the system synchronously before they
@@ -277,5 +281,6 @@ class Health(private val context: Context) {
         val INTENSITY = HealthPermission.getReadPermission(ActivityIntensityRecord::class)
         val RESTING_HEART_RATE = HealthPermission.getReadPermission(RestingHeartRateRecord::class)
         val VO2_MAX = HealthPermission.getReadPermission(Vo2MaxRecord::class)
+        const val BACKGROUND = HealthPermission.PERMISSION_READ_HEALTH_DATA_IN_BACKGROUND
     }
 }
