@@ -25,6 +25,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +39,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -229,6 +231,25 @@ fun InfoCard(title: String, message: String, action: Pair<String, () -> Unit>? =
                 }
             }
         }
+    }
+}
+
+/** A small − or + button, read out as its [description] rather than as the symbol. */
+@Composable
+fun StepButton(symbol: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(DesignTokens.Radius.md),
+        modifier = Modifier.padding(start = Spacing.sm),
+    ) {
+        // The button reads as its description, "Fewer rounds", not as the symbol.
+        Text(
+            symbol,
+            style = MaterialTheme.typography.titleMedium,
+            color = if (enabled) Palette.Text.primary else Palette.Text.tertiary,
+            modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+        )
     }
 }
 

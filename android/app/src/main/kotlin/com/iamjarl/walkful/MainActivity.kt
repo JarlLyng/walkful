@@ -3,7 +3,6 @@ package com.iamjarl.walkful
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.health.connect.HealthConnectManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
@@ -13,6 +12,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
+import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -51,30 +52,34 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** The app's tabs, as on iOS. Settings comes with the features it sets (#234). */
+/** The app's tabs, as on iOS. */
 private enum class Tab(val label: Int, val icon: Int) {
     TODAY(R.string.today, R.drawable.ic_tab_today),
     INSIGHTS(R.string.insights, R.drawable.ic_tab_insights),
+    SETTINGS(R.string.settings, R.drawable.ic_tab_settings),
 }
 
 /**
- * Walkful on Android (#234): Today, Insights, the interval-walking coach and the Home Screen widgets
- * so far; the rest of the agreed scope follows.
+ * Walkful on Android (#234): Today, Insights, Settings, the interval-walking coach, the Home Screen
+ * widgets and move reminders so far; the rest of the agreed scope follows.
  * Colours, spacing and type come from the IAMJARL design tokens (Theme.kt).
  */
 class MainActivity : ComponentActivity() {
     private val today: TodayModel by viewModels()
     private val insights: InsightsModel by viewModels()
+    private val settingsModel: SettingsModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         ProStatus.load(this)
         // The widgets' background refresh runs while one is on the Home Screen, and their pictures
-        // in the widget picker are set once per version. Off the main thread: both ask the system.
+        // in the widget picker are set once per version. The reminders' check runs while they are
+        // on. Off the main thread: all of it asks the system.
         lifecycleScope.launch(Dispatchers.Default) {
             Widgets.checkRefresh(this@MainActivity)
             Widgets.publishPreviews(this@MainActivity)
+            Nudges.sync(this@MainActivity)
         }
         setContent {
             WalkfulTheme {
@@ -85,6 +90,40 @@ class MainActivity : ComponentActivity() {
                 ) {
                     today.refresh()
                     insights.refresh(force = true)
+                    settingsModel.refresh()
+                }
+
+                // Turning reminders on asks for what they need, one thing at a time: notifications,
+                // then Health Connect's background read of steps. The setting is on whatever the
+                // answers; Settings says what is missing, and how to give it.
+                val askReminderAccess = rememberLauncherForActivityResult(
+                    PermissionController.createRequestPermissionResultContract(),
+                ) { settingsModel.refresh() }
+                val askNotifications = rememberLauncherForActivityResult(RequestPermission()) {
+                    scope.launch {
+                        if (!Nudges.status(this@MainActivity).backgroundGranted) askReminderAccess.launch(Nudges.healthPermissions)
+                        settingsModel.refresh()
+                    }
+                }
+                val turnOnReminders: () -> Unit = {
+                    settingsModel.setReminders(true)
+                    scope.launch {
+                        val status = Nudges.status(this@MainActivity)
+                        if (status.canWork) {
+                            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                                askNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+                            } else if (!status.backgroundGranted) {
+                                askReminderAccess.launch(Nudges.healthPermissions)
+                            }
+                        }
+                        settingsModel.refresh()
+                    }
+                }
+                // Health Connect's own settings, where its app permissions are. Its page for one
+                // app's permissions (ACTION_MANAGE_HEALTH_PERMISSIONS) is for the system only, and
+                // starting it from an app crashes with a SecurityException.
+                val openHealthConnect = {
+                    startActivity(Intent(HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS))
                 }
 
                 // Read while a tab is on screen. Today reads again every minute, as Health Connect
@@ -94,12 +133,15 @@ class MainActivity : ComponentActivity() {
                 val isPro = ProStatus.isPro
                 LaunchedEffect(lifecycle, tab, isPro) {
                     lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                        // What reminders need can change in Android's settings while Walkful is away.
+                        settingsModel.refresh()
                         when (tab) {
                             Tab.TODAY -> while (true) {
                                 today.refresh()
                                 delay(60_000)
                             }
                             Tab.INSIGHTS -> insights.refresh()
+                            Tab.SETTINGS -> Unit
                         }
                     }
                 }
@@ -168,13 +210,7 @@ class MainActivity : ComponentActivity() {
                                     Tab.TODAY -> TodayScreen(
                                         state = today.state,
                                         onConnect = connect,
-                                        onOpenHealthConnect = {
-                                            startActivity(
-                                                Intent(HealthConnectManager.ACTION_MANAGE_HEALTH_PERMISSIONS)
-                                                    .putExtra(Intent.EXTRA_PACKAGE_NAME, packageName),
-                                            )
-                                        },
-                                        onPrivacy = { startActivity(Intent(this@MainActivity, PrivacyActivity::class.java)) },
+                                        onOpenHealthConnect = openHealthConnect,
                                         onRetry = { today.refresh() },
                                         onSample = if (SampleSteps.AVAILABLE) {
                                             {
@@ -200,8 +236,33 @@ class MainActivity : ComponentActivity() {
                                         isPro = isPro,
                                         onConnect = connect,
                                         onRetry = { insights.refresh(force = true) },
+                                        onTurnOnReminders = settingsModel.state.let {
+                                            if (!it.reminders && it.status?.canWork == true) turnOnReminders else null
+                                        },
                                         onDebugPro = if (DebugPro.AVAILABLE) {
                                             { on -> ProStatus.setForDebug(this@MainActivity, on) }
+                                        } else {
+                                            null
+                                        },
+                                    )
+                                    Tab.SETTINGS -> SettingsScreen(
+                                        state = settingsModel.state,
+                                        onGoal = settingsModel::setGoal,
+                                        onAdaptiveGoal = settingsModel::setAdaptiveGoal,
+                                        onImperial = settingsModel::setImperial,
+                                        onReminders = { on -> if (on) turnOnReminders() else settingsModel.setReminders(false) },
+                                        onStartHour = settingsModel::setStartHour,
+                                        onEndHour = settingsModel::setEndHour,
+                                        onAllowBackground = openHealthConnect,
+                                        onNotificationSettings = {
+                                            startActivity(
+                                                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+                                            )
+                                        },
+                                        onPrivacy = { startActivity(Intent(this@MainActivity, PrivacyActivity::class.java)) },
+                                        onDebugCheck = if (DebugNudge.AVAILABLE) {
+                                            { DebugNudge.checkSoon(this@MainActivity) }
                                         } else {
                                             null
                                         },
