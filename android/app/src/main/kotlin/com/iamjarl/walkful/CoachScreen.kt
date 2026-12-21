@@ -170,24 +170,6 @@ private fun ColumnScope.Intro(
 }
 
 @Composable
-private fun StepButton(symbol: String, description: String, enabled: Boolean, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        shape = RoundedCornerShape(DesignTokens.Radius.md),
-        modifier = Modifier.padding(start = Spacing.sm),
-    ) {
-        // The button reads as its description, "Fewer rounds", not as the symbol.
-        Text(
-            symbol,
-            style = MaterialTheme.typography.titleMedium,
-            color = if (enabled) Palette.Text.primary else Palette.Text.tertiary,
-            modifier = Modifier.clearAndSetSemantics { contentDescription = description },
-        )
-    }
-}
-
-@Composable
 private fun ColumnScope.Active(
     walk: IntervalWalk,
     cuesUnavailable: Boolean,

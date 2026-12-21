@@ -72,7 +72,6 @@ fun TodayScreen(
     state: TodayState,
     onConnect: () -> Unit,
     onOpenHealthConnect: () -> Unit,
-    onPrivacy: () -> Unit,
     onRetry: () -> Unit,
     onSample: (() -> Unit)?,
     isPro: Boolean,
@@ -87,11 +86,6 @@ fun TodayScreen(
             TodayState.Phase.UNAVAILABLE -> HealthIssueCard(HealthIssue.UNAVAILABLE, onRetry)
             TodayState.Phase.NEEDS_UPDATE -> HealthIssueCard(HealthIssue.NEEDS_UPDATE, onRetry)
             TodayState.Phase.FAILED -> HealthIssueCard(HealthIssue.FAILED, onRetry)
-        }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            TextButton(onClick = onPrivacy) {
-                Text(stringResource(R.string.privacy_link), style = MaterialTheme.typography.bodyMedium)
-            }
         }
         if (onSample != null) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {

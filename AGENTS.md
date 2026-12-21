@@ -117,8 +117,8 @@ tracked in the hub's Walkful backlog; fold it into the next touch.
 
 The Android app lives in `android/` and is not released. Its scope is the owner's, set in #234:
 every iOS feature that Health Connect and Android can feed. Today, Insights, the interval-walking
-coach and the Home Screen widgets are built; nudges, CSV export, the share card, Pro and Sentry
-follow.
+coach, the Home Screen widgets, Settings and move reminders are built; CSV export, the share card,
+Pro and Sentry follow.
 
 - **Toolchain:** Kotlin and Jetpack Compose, AGP 9.5 and Gradle 9.9, JDK 17. compileSdk 37.1,
   targetSdk 36, minSdk 34. Package `com.iamjarl.walkful`.
@@ -127,8 +127,9 @@ follow.
   recent average, the adapted goal, the meaning line) with the same test cases as
   `HealthStatsTests`, plus Insights' longevity zone, best time of day and month change, and the
   interval walk's timing (`IntervalWalk`, with the cases of `IntervalCoachTests`), and the widgets'
-  snapshot (`WidgetSnapshot`, with the cases of `DailySnapshotTests`). A change to that logic on one
-  platform goes to the other in the same PR.
+  snapshot (`WidgetSnapshot`, with the cases of `DailySnapshotTests`), and the move reminders' rules
+  (`Nudge`, from `SedentaryMonitor` and `NudgeScheduler`, which have no iOS tests). A change to that
+  logic on one platform goes to the other in the same PR.
   CI: `.github/workflows/android.yml`, on pull requests that touch `android/`.
 - **Design tokens:** `android/app/src/main/kotlin/com/iamjarl/design/DesignTokens.kt` is
   iamjarl-design's `dist/kotlin/DesignTokens.kt` (v1.41.0), copied unedited. Update it by copying a
@@ -144,8 +145,9 @@ follow.
   - `READ_RESTING_HEART_RATE`, `READ_VO2_MAX`: Insights' fitness figures, when a watch or another
     app writes them.
   - `READ_HEALTH_DATA_IN_BACKGROUND`: the widgets' refresh while Walkful isn't open, asked for only
-    when the phone's Health Connect has the feature. Nudges will use it too. Without it the widgets
-    still turn over at midnight and catch up when Walkful opens.
+    when the phone's Health Connect has the feature. Without it the widgets still turn over at
+    midnight and catch up when Walkful opens. Move reminders read the last hour of steps with it,
+    and can't work without it; Settings says so and opens Health Connect.
   - **Not `READ_EXERCISE`.** Activity intensity already gives active minutes, the counterpart of
     Apple's exercise minutes. Exercise sessions would be one more permission to justify for a figure
     the app already has.
@@ -170,6 +172,20 @@ follow.
   adds `RECEIVE_BOOT_COMPLETED`, to bring the job back after a restart; its `ACCESS_NETWORK_STATE` is
   removed in the manifest, as no work waits for a network. On Android 15 and newer the widget picker
   shows each widget drawn from a sample.
+- **Settings** is a third tab (`SettingsScreen.kt`), as iOS's Settings where Android has the
+  feature: daily goal (1,000 to 30,000, in steps of 500), adaptive goal, units, move reminders,
+  adding a widget, and the privacy page. Pro, Your data and the rating rows come with their
+  milestones.
+- **Move reminders** (`Nudges.kt`), as iOS's nudges: a WorkManager job every 30 minutes reads the
+  last hour of steps and, with fewer than 250 inside the person's hours and at least 2 hours after
+  the last one, posts a local notification on the `move-reminders` channel. It stays quiet during a
+  coach walk and when a read fails. **Off until turned on**, unlike iOS, which asks in onboarding:
+  Android has no onboarding, so Settings and Insights' "Build a consistent habit" card offer them.
+  Turning them on asks for notifications and the background read. The first check comes 30
+  minutes after, against iOS's 2 hours. The time of the last reminder is kept in `nudges.xml`,
+  outside backup. A debug build has a button in Settings that checks in 10 seconds
+  (`src/debug/DebugNudge.kt`). "Open Health Connect" opens Health Connect's own settings: the page
+  for one app's permissions is for the system only, and starting it from an app crashes.
 - **Write permissions are debug only.** `android/app/src/debug` writes a year of sample walks, with
   resting heart rate and VO₂max, to an emulator's Health Connect (an emulator has no steps) and
   holds the write permissions. The release
@@ -178,7 +194,8 @@ follow.
   from Health Connect, or worked out from it, in any event, breadcrumb, tag, attribute or count.
 - **Backup:** on, for the settings file only (`res/xml/data_extraction_rules.xml`), the owner's
   choice. The app reads Health Connect each time; the only health data it keeps is the widgets'
-  snapshot, on the phone, while a widget is placed.
+  snapshot, on the phone, while a widget is placed. The time of the last move reminder is kept
+  too, also outside backup.
 - **Signing:** the upload key stays outside the repo, on the owner's Mac. Release builds without
   `WALKFUL_UPLOAD_STORE` and `WALKFUL_UPLOAD_PASSWORD` in the environment are unsigned. Uploads to
   Play need the owner's OK.

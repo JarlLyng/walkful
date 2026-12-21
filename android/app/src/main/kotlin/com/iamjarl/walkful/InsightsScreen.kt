@@ -45,6 +45,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -59,14 +60,14 @@ import com.iamjarl.walkful.core.LongevityZone
 import com.iamjarl.walkful.core.StepHistory
 import com.iamjarl.walkful.core.TimeOfDay
 import java.time.LocalDate
+import java.time.format.TextStyle as DateStyle
 import kotlin.math.roundToInt
 
 /**
  * Insights (Pro), as on iOS (Walkful/Features/Insights/InsightsView.swift): trends, the year's
  * consistency, the longevity zone, fitness, brisk minutes, records, the month and the lifetime
  * distance. Walking speed and steadiness are left out: Health Connect has no counterpart. A card
- * whose figure no app writes to Health Connect is left out too. The reminder suggestion comes with
- * reminders (#234).
+ * whose figure no app writes to Health Connect is left out too.
  */
 @Composable
 fun InsightsScreen(
@@ -74,6 +75,8 @@ fun InsightsScreen(
     isPro: Boolean,
     onConnect: () -> Unit,
     onRetry: () -> Unit,
+    /** Turns move reminders on, or null when they are on already or can't work on this phone. */
+    onTurnOnReminders: (() -> Unit)?,
     onDebugPro: ((Boolean) -> Unit)?,
 ) {
     ScreenColumn {
@@ -84,7 +87,7 @@ fun InsightsScreen(
             InsightsState.Phase.NEEDS_UPDATE -> HealthIssueCard(HealthIssue.NEEDS_UPDATE, onRetry)
             InsightsState.Phase.FAILED -> HealthIssueCard(HealthIssue.FAILED, onRetry)
             InsightsState.Phase.LOADING -> if (isPro) Skeleton() else Locked(state.goal)
-            InsightsState.Phase.READY -> if (isPro) Ready(state) else Locked(state.goal)
+            InsightsState.Phase.READY -> if (isPro) Ready(state, onTurnOnReminders) else Locked(state.goal)
         }
         if (onDebugPro != null) {
             // Debug builds only, until Play Billing: no translation, never in a store build.
@@ -97,10 +100,10 @@ fun InsightsScreen(
 }
 
 @Composable
-private fun Ready(state: InsightsState) {
+private fun Ready(state: InsightsState, onTurnOnReminders: (() -> Unit)?) {
     val history = state.history ?: return
     val detail = state.detail
-    ActionCard(history, state.goal, detail?.bestTime)
+    ActionCard(history, state.goal, detail?.bestTime, onTurnOnReminders)
     Trends(history)
     Heatmap(history, state.goal)
     Longevity(history)
@@ -145,11 +148,25 @@ private val TimeOfDay.message: Int
         TimeOfDay.EVENING -> R.string.time_evening_message
     }
 
-/** One suggestion: keep a streak of 3 or more going, or else walk at the best time of day. */
+/**
+ * One suggestion, as iOS's actionableInsight: turn on reminders when they are off, named by the
+ * quietest weekday; else keep a streak of 3 or more going; else walk at the best time of day.
+ */
 @Composable
-private fun ActionCard(history: StepHistory, goal: Int, bestTime: TimeOfDay?) {
+private fun ActionCard(history: StepHistory, goal: Int, bestTime: TimeOfDay?, onTurnOnReminders: (() -> Unit)?) {
     val current = history.currentStreak(goal)
     val longest = history.longestStreak(goal)
+    val quietest = history.weakestWeekday()
+    if (onTurnOnReminders != null && quietest != null) {
+        // The weekday stands alone as a noun in the sentence, so it reads in English and Danish alike.
+        val day = quietest.getDisplayName(DateStyle.FULL, LocalConfiguration.current.locales[0])
+        InfoCard(
+            stringResource(R.string.action_reminders_title),
+            stringResource(R.string.action_reminders, day),
+            action = stringResource(R.string.action_reminders_button) to onTurnOnReminders,
+        )
+        return
+    }
     val (title, message) = when {
         current >= 3 -> stringResource(R.string.action_streak_title) to
             if (current < longest) {

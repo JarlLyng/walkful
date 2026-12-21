@@ -61,7 +61,7 @@
 
     <string name="privacy_link">Privacy</string>
     <string name="privacy_title">Your health data</string>
-    <string name="privacy_body">Walkful reads your steps, distance, floors, active minutes, resting heart rate and VO₂max from Health Connect, only with your permission, to show your progress. It works everything out on your phone. The only thing it keeps is today\'s steps and your last 7 days, for a Walkful widget on your Home Screen, and only while one is there. If you allow it, Walkful reads your steps in the background to keep that widget up to date. Nothing from Health Connect is sent anywhere, shared or sold, and Walkful has no accounts.</string>
+    <string name="privacy_body">Walkful reads your steps, distance, floors, active minutes, resting heart rate and VO₂max from Health Connect, only with your permission, to show your progress. It works everything out on your phone. It keeps two small things there: today\'s steps and your last 7 days, for a Walkful widget on your Home Screen and only while one is there, and the time of the last move reminder, so reminders stay hours apart. If you allow it, Walkful reads your steps in the background to keep that widget up to date and, with move reminders on, to notice an hour of sitting still. Nothing from Health Connect is sent anywhere, shared or sold, and Walkful has no accounts.</string>
     <string name="privacy_policy">Read the privacy policy</string>
 
     <!-- Insights -->
@@ -183,4 +183,39 @@
     </plurals>
     <string name="coach_done">Done</string>
     <string name="coach_channel">Interval walk</string>
+
+    <!-- Settings (#234) -->
+    <string name="settings">Settings</string>
+    <string name="daily_goal">Daily goal</string>
+    <string name="goal_lower">Lower goal</string>
+    <string name="goal_higher">Higher goal</string>
+    <string name="adaptive_goal">Adaptive goal</string>
+    <string name="adaptive_goal_on">Your goal rises in small steps as your recent average grows, and never falls. Adjust it any time.</string>
+    <string name="adaptive_goal_off">Every step counts. We suggest ~7,000 rather than 10,000, which is a myth.</string>
+    <string name="units">Units</string>
+    <string name="distance">Distance</string>
+    <string name="kilometres">Kilometres</string>
+    <string name="miles">Miles</string>
+    <string name="nudges">Nudges</string>
+    <string name="move_reminders">Move reminders</string>
+    <string name="reminders_from">From</string>
+    <string name="reminders_until">Until</string>
+    <string name="reminders_offer">Walkful can remind you to break up long sitting with a short walk or the stairs, a couple of times a day at most. Fully optional.</string>
+    <string name="reminders_caption">Walkful only reminds you when you\'ve actually been sitting a while, within these hours, and at most a couple of times a day.</string>
+    <string name="reminders_unavailable">This phone\'s Health Connect can\'t let Walkful read your steps while it\'s closed yet, so reminders can\'t work here.</string>
+    <string name="reminders_need_background">Reminders look at your last hour of steps while Walkful is closed. Allow that in Health Connect to get them.</string>
+    <string name="reminders_need_notifications">Notifications are off for Walkful, so reminders can\'t show.</string>
+    <string name="open_notification_settings">Open notification settings</string>
+    <string name="home_screen">Home Screen</string>
+    <string name="add_widget">Add a widget</string>
+    <string name="add_widget_hint">Touch and hold your Home Screen, tap Widgets and search for Walkful. There\'s a ring and a \"This week\" view.</string>
+    <string name="health_data_stays">Your health data stays on your device</string>
+
+    <!-- Move reminders (#234) -->
+    <string name="nudge_title">Time to move</string>
+    <string name="nudge_body">You\'ve been still for a while. A short walk or the stairs?</string>
+    <string name="nudges_channel">Move reminders</string>
+    <string name="action_reminders_title">Build a consistent habit</string>
+    <string name="action_reminders">Your quietest day is usually %1$s. Gentle reminders help you stay on track.</string>
+    <string name="action_reminders_button">Turn on reminders</string>
 </resources>

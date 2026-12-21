@@ -20,6 +20,7 @@ import com.iamjarl.walkful.core.Insights
 import com.iamjarl.walkful.core.TimeOfDay
 import java.time.DayOfWeek
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.Period
@@ -68,8 +69,14 @@ class Health(private val context: Context) {
     /** Reading more than 30 days before the first grant needs the history permission. */
     private val hasHistoryFeature: Boolean get() = available(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_HISTORY)
 
-    /** The widgets' refresh reads while Walkful isn't open, which needs the background permission. */
+    /**
+     * The widgets' refresh and the move reminders read while Walkful isn't open, which needs the
+     * background permission, and that needs a Health Connect new enough to have it.
+     */
     private val hasBackgroundFeature: Boolean get() = available(HealthConnectFeatures.FEATURE_READ_HEALTH_DATA_IN_BACKGROUND)
+
+    /** Whether this phone's Health Connect can let Walkful read while it is closed. */
+    suspend fun canReadInBackground(): Boolean = io { hasBackgroundFeature }
 
     /**
      * What Walkful asks for. Each one is declared in the manifest and justified in Play's Health
@@ -115,6 +122,12 @@ class Health(private val context: Context) {
             floors = result[FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL]?.toInt(),
             activeMinutes = result[ActivityIntensityRecord.DURATION_TOTAL]?.toMinutes()?.toInt(),
         )
+    }
+
+    /** The steps from [start] to [end], for the move reminders' look at the last hour. */
+    suspend fun steps(start: Instant, end: Instant): Int = io {
+        val result = client.aggregate(AggregateRequest(setOf(StepsRecord.COUNT_TOTAL), TimeRangeFilter.between(start, end)))
+        (result[StepsRecord.COUNT_TOTAL] ?: 0L).toInt()
     }
 
     /** Which of today's optional figures any app has written in the last 30 days, so Today can hide the rest. */

@@ -51,7 +51,7 @@ class TodayModel(app: Application) : AndroidViewModel(app) {
             Health.Availability.NEEDS_UPDATE -> { state = TodayState(TodayState.Phase.NEEDS_UPDATE); return }
             Health.Availability.AVAILABLE -> Unit
         }
-        val goal = settings.dailyGoal
+        var goal = settings.dailyGoal
         val imperial = settings.useImperial
         try {
             val granted = health.granted()
@@ -65,6 +65,12 @@ class TodayModel(app: Application) : AndroidViewModel(app) {
             // 53 weeks back from this ISO week's Monday, as iOS loads for the week, streaks and the year.
             val from = day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).minusWeeks(53)
             val history = StepHistory(health.dailySteps(from, now), day)
+            // The adaptive goal moves at most once a day, and never over a goal set by hand today, as on iOS.
+            if (settings.adaptiveGoal && settings.lastGoalAdjustment != day) {
+                goal = StepHistory.adaptedGoal(goal, history.recentAverage(14))
+                settings.dailyGoal = goal
+                settings.lastGoalAdjustment = day
+            }
             val sources = health.sources(granted, day)
             state = TodayState(TodayState.Phase.READY, today, history, sources, goal, imperial, day)
             // The widgets show what Today just read, as on iOS.
