@@ -27,6 +27,13 @@
     <string name="this_week">This week</string>
     <string name="steps_count">%1$s steps</string>
     <string name="no_steps_this_week">No steps yet this week.</string>
+    <!-- Home Screen widgets, as the iOS widgets. -->
+    <string name="widget_steps_name">Steps</string>
+    <string name="widget_steps_description">Your step progress today.</string>
+    <string name="widget_week_description">Your last 7 days at a glance.</string>
+    <string name="widget_avg_day">avg/day</string>
+    <string name="widget_week_open">Open Walkful to sync your week.</string>
+    <string name="widget_week_label">This week: %1$s steps, %2$s a day on average.</string>
     <plurals name="streak">
         <item quantity="one">%d-day streak</item>
         <item quantity="other">%d-day streak</item>
@@ -54,7 +61,7 @@
 
     <string name="privacy_link">Privacy</string>
     <string name="privacy_title">Your health data</string>
-    <string name="privacy_body">Walkful reads your steps, distance, floors, active minutes, resting heart rate and VO₂max from Health Connect, only with your permission, to show your progress. It works everything out on your phone and stores none of it. Nothing from Health Connect is sent anywhere, shared or sold, and Walkful has no accounts.</string>
+    <string name="privacy_body">Walkful reads your steps, distance, floors, active minutes, resting heart rate and VO₂max from Health Connect, only with your permission, to show your progress. It works everything out on your phone. The only thing it keeps is today\'s steps and your last 7 days, for a Walkful widget on your Home Screen, and only while one is there. If you allow it, Walkful reads your steps in the background to keep that widget up to date. Nothing from Health Connect is sent anywhere, shared or sold, and Walkful has no accounts.</string>
     <string name="privacy_policy">Read the privacy policy</string>
 
     <!-- Insights -->

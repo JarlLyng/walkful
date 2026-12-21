@@ -116,8 +116,9 @@ tracked in the hub's Walkful backlog; fold it into the next touch.
 ## Android (in development, #234)
 
 The Android app lives in `android/` and is not released. Its scope is the owner's, set in #234:
-every iOS feature that Health Connect and Android can feed. Today, Insights and the interval-walking
-coach are built; widgets, nudges, CSV export, the share card, Pro and Sentry follow.
+every iOS feature that Health Connect and Android can feed. Today, Insights, the interval-walking
+coach and the Home Screen widgets are built; nudges, CSV export, the share card, Pro and Sentry
+follow.
 
 - **Toolchain:** Kotlin and Jetpack Compose, AGP 9.5 and Gradle 9.9, JDK 17. compileSdk 37.1,
   targetSdk 36, minSdk 34. Package `com.iamjarl.walkful`.
@@ -125,7 +126,9 @@ coach are built; widgets, nudges, CSV export, the share card, Pro and Sentry fol
   `android/core` is the step logic in plain Kotlin, ported from `HealthKitService` (streaks, the
   recent average, the adapted goal, the meaning line) with the same test cases as
   `HealthStatsTests`, plus Insights' longevity zone, best time of day and month change, and the
-  interval walk's timing (`IntervalWalk`, with the cases of `IntervalCoachTests`). A change to that logic on one platform goes to the other in the same PR.
+  interval walk's timing (`IntervalWalk`, with the cases of `IntervalCoachTests`), and the widgets'
+  snapshot (`WidgetSnapshot`, with the cases of `DailySnapshotTests`). A change to that logic on one
+  platform goes to the other in the same PR.
   CI: `.github/workflows/android.yml`, on pull requests that touch `android/`.
 - **Design tokens:** `android/app/src/main/kotlin/com/iamjarl/design/DesignTokens.kt` is
   iamjarl-design's `dist/kotlin/DesignTokens.kt` (v1.41.0), copied unedited. Update it by copying a
@@ -140,7 +143,9 @@ coach are built; widgets, nudges, CSV export, the share card, Pro and Sentry fol
     Health Connect allows by default.
   - `READ_RESTING_HEART_RATE`, `READ_VO2_MAX`: Insights' fitness figures, when a watch or another
     app writes them.
-  - Later, with their features: `READ_HEALTH_DATA_IN_BACKGROUND` (widgets, nudges).
+  - `READ_HEALTH_DATA_IN_BACKGROUND`: the widgets' refresh while Walkful isn't open, asked for only
+    when the phone's Health Connect has the feature. Nudges will use it too. Without it the widgets
+    still turn over at midnight and catch up when Walkful opens.
   - **Not `READ_EXERCISE`.** Activity intensity already gives active minutes, the counterpart of
     Apple's exercise minutes. Exercise sessions would be one more permission to justify for a figure
     the app already has.
@@ -157,6 +162,14 @@ coach are built; widgets, nudges, CSV export, the share card, Pro and Sentry fol
   - `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_HEALTH`, `WAKE_LOCK`, `VIBRATE`: granted at install.
   - Play's foreground service declaration for the health type, with a video of the coach, is the
     owner's to file before the closed test.
+- **Home Screen widgets** (`Widgets.kt`, `WidgetViews.kt`), Glance, as iOS's two: Steps (2 by 2,
+  today's ring) and This week (4 by 2, the last 7 days). They draw from a snapshot of today's steps,
+  the goal and the last 7 days. Today saves it each time it loads, and a WorkManager job reads it
+  every 30 minutes with the background permission; the job runs only while a widget is on the Home
+  Screen. The snapshot is kept only while a widget is there, and is left out of backup. WorkManager
+  adds `RECEIVE_BOOT_COMPLETED`, to bring the job back after a restart; its `ACCESS_NETWORK_STATE` is
+  removed in the manifest, as no work waits for a network. On Android 15 and newer the widget picker
+  shows each widget drawn from a sample.
 - **Write permissions are debug only.** `android/app/src/debug` writes a year of sample walks, with
   resting heart rate and VO₂max, to an emulator's Health Connect (an emulator has no steps) and
   holds the write permissions. The release
@@ -164,7 +177,8 @@ coach are built; widgets, nudges, CSV export, the share card, Pro and Sentry fol
 - **No `INTERNET` permission yet.** It comes with Sentry, under the same rules as iOS: nothing read
   from Health Connect, or worked out from it, in any event, breadcrumb, tag, attribute or count.
 - **Backup:** on, for the settings file only (`res/xml/data_extraction_rules.xml`), the owner's
-  choice. The app stores no health data; it reads Health Connect each time.
+  choice. The app reads Health Connect each time; the only health data it keeps is the widgets'
+  snapshot, on the phone, while a widget is placed.
 - **Signing:** the upload key stays outside the repo, on the owner's Mac. Release builds without
   `WALKFUL_UPLOAD_STORE` and `WALKFUL_UPLOAD_PASSWORD` in the environment are unsigned. Uploads to
   Play need the owner's OK.

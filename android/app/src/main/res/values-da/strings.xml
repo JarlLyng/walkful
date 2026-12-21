@@ -25,6 +25,12 @@
     <string name="this_week">Denne uge</string>
     <string name="steps_count">%1$s skridt</string>
     <string name="no_steps_this_week">Ingen skridt endnu i denne uge.</string>
+    <string name="widget_steps_name">Skridt</string>
+    <string name="widget_steps_description">Dit skridt-fremskridt i dag.</string>
+    <string name="widget_week_description">Dine seneste 7 dage på et øjeblik.</string>
+    <string name="widget_avg_day">gns./dag</string>
+    <string name="widget_week_open">Åbn Walkful for at opdatere din uge.</string>
+    <string name="widget_week_label">Denne uge: %1$s skridt, %2$s om dagen i gennemsnit.</string>
     <plurals name="streak">
         <item quantity="one">%d-dags stime</item>
         <item quantity="other">%d-dages stime</item>
@@ -52,7 +58,7 @@
 
     <string name="privacy_link">Privatliv</string>
     <string name="privacy_title">Dine sundhedsdata</string>
-    <string name="privacy_body">Walkful læser dine skridt, din distance, dine etager, dine aktive minutter, din hvilepuls og dit kondital fra Health Connect, kun med din tilladelse, for at vise dit fremskridt. Den regner det hele ud på telefonen og gemmer intet af det. Intet fra Health Connect bliver sendt nogen steder, delt eller solgt, og Walkful har ingen konti.</string>
+    <string name="privacy_body">Walkful læser dine skridt, din distance, dine etager, dine aktive minutter, din hvilepuls og dit kondital fra Health Connect, kun med din tilladelse, for at vise dit fremskridt. Den regner det hele ud på telefonen. Det eneste, den gemmer, er dagens skridt og dine seneste 7 dage til en Walkful-widget på din startskærm, og kun mens den er der. Hvis du tillader det, læser Walkful dine skridt i baggrunden for at holde widgetten opdateret. Intet fra Health Connect bliver sendt nogen steder, delt eller solgt, og Walkful har ingen konti.</string>
     <string name="privacy_policy">Læs privatlivspolitikken (på engelsk)</string>
 
     <!-- Insights -->

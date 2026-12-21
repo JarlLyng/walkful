@@ -73,6 +73,9 @@ dependencies {
     // Steps and activity, read from Health Connect (Health.kt). Read only, except in debug builds,
     // which can write sample steps to the emulator (src/debug).
     implementation("androidx.health.connect:connect-client:1.2.0-alpha06")
+    // The Home Screen widgets (Widgets.kt), and the work that refreshes them in the background.
+    implementation("androidx.glance:glance-appwidget:1.2.0")
+    implementation("androidx.work:work-runtime:2.12.0")
 
     testImplementation("junit:junit:4.13.2")
 }

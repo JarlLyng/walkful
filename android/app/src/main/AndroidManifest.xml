@@ -2,7 +2,8 @@
 <!-- Walkful reads from Health Connect and writes nothing to it. Each Health Connect permission below is
      for a figure the app shows, and each one is justified in Play's Health apps declaration (#234). No
      INTERNET permission: this build sends nothing anywhere. -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- Today: steps, distance, floors and active minutes. -->
     <uses-permission android:name="android.permission.health.READ_STEPS" />
@@ -14,6 +15,15 @@
     <uses-permission android:name="android.permission.health.READ_VO2_MAX" />
     <!-- Streaks, the year and the records reach further back than Health Connect's 30 days. -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_HISTORY" />
+    <!-- The Home Screen widgets: today's steps and the last 7 days, refreshed every 30 minutes while
+         Walkful isn't open. -->
+    <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+    <!-- WorkManager, which runs that refresh, asks for the network state for work that waits for a
+         network. Walkful has none and no internet at all, so it goes. Its other one, starting after
+         a restart, stays: it brings the refresh back after the phone restarts. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
 
     <!-- The interval-walking coach (Pro) keeps a walk going with the phone locked in a pocket: a health
          foreground service with an ongoing notification, a wake lock while the walk runs, and a
@@ -55,6 +65,30 @@
                 <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
             </intent-filter>
         </activity>
+        <!-- The Home Screen widgets (Widgets.kt). Exported, as the launcher sends them their updates. -->
+        <receiver
+            android:name=".StepsWidgetReceiver"
+            android:exported="true"
+            android:label="@string/widget_steps_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_steps" />
+        </receiver>
+        <receiver
+            android:name=".WeekWidgetReceiver"
+            android:exported="true"
+            android:label="@string/this_week">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_week" />
+        </receiver>
+
         <activity-alias
             android:name="ViewPermissionUsageActivity"
             android:exported="true"
