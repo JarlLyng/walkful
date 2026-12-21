@@ -107,6 +107,11 @@ tracked in the hub's Walkful backlog; fold it into the next touch.
 - **Versioning:** bump `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION` in `project.yml`, then `xcodegen generate` — the managed Info.plist reads them via `$(...)`. Don't edit versions in Xcode's UI.
 - **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) builds + tests every PR to `main`. **Xcode Cloud** builds/archives from the **`release`** branch — push `main` → `release` to trigger a build. Because the `.xcodeproj` is generated, `ci_scripts/ci_post_clone.sh` runs `xcodegen generate` **and** drops the committed `ci_scripts/Package.resolved` into place (Xcode Cloud won't resolve SwiftPM itself).
 - **Xcode Cloud owns the build number.** On release builds it sets `CFBundleVersion` to its own incrementing counter — `CURRENT_PROJECT_VERSION` in `project.yml` is ignored there (it only affects local/manual archives). **So to release: bump `MARKETING_VERSION` per version** and let Xcode Cloud handle the build number. Don't reuse a `MARKETING_VERSION` whose build-number range is already taken on App Store Connect.
+- **One build folder.** Build in Xcode's default place, not with `-derivedDataPath` into the checkout.
+  If a second one is needed, it goes under `build/` with `-clonedSourcePackagesDirPath build/packages`,
+  never shared with another project. Move a build folder you made to the Trash when the work is
+  merged, after looking inside; keep captures and scripts elsewhere. (Each package folder unpacks
+  several GB.)
 
 ## Conventions
 - Design tokens come from the `IAMJARLDesignTokens` SPM package (Aurora layer on top). No hardcoded colors/spacing/radius/type.
