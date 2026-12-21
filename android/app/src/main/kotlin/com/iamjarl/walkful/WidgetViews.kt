@@ -38,7 +38,6 @@ import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.height
 import androidx.glance.layout.padding
-import androidx.glance.layout.width
 import androidx.glance.semantics.contentDescription
 import androidx.glance.semantics.semantics
 import androidx.glance.text.FontWeight
@@ -229,7 +228,11 @@ private fun WeekContent(snapshot: WidgetSnapshot) {
                 style = TextStyle(color = WidgetColors.secondary, fontSize = 12.sp),
             )
         } else {
-            WeekBars(snapshot, barHeight = (LocalSize.current.height - 96.dp).coerceIn(24.dp, 96.dp))
+            // The bars take the height the text leaves: 36dp of padding and spacing, and about 60dp of
+            // text that grows with the reader's font size. Two rows are taller on some launchers than
+            // others, so the bars follow the widget rather than a fixed height.
+            val text = 60.dp * context.resources.configuration.fontScale
+            WeekBars(snapshot, barHeight = (LocalSize.current.height - 36.dp - text).coerceIn(24.dp, 160.dp))
         }
     }
 }
@@ -243,9 +246,12 @@ private fun WeekBars(snapshot: WidgetSnapshot, barHeight: Dp) {
     val scaleMax = maxOf(snapshot.week.maxOrNull() ?: 0, snapshot.goal, 1)
     val locale = LocalContext.current.locale
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-        snapshot.week.zip(snapshot.weekDates).forEachIndexed { index, (steps, date) ->
-            if (index > 0) Spacer(GlanceModifier.width(6.dp))
-            Column(GlanceModifier.defaultWeight(), horizontalAlignment = Alignment.CenterHorizontally) {
+        // The gaps are padding in each day, not spacers: Glance draws at most 10 children in a row.
+        snapshot.week.zip(snapshot.weekDates).forEach { (steps, date) ->
+            Column(
+                GlanceModifier.defaultWeight().padding(horizontal = 3.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
                 Box(
                     GlanceModifier.fillMaxWidth().height(barHeight).background(WidgetColors.track).cornerRadius(4.dp),
                     contentAlignment = Alignment.BottomCenter,
