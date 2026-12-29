@@ -117,6 +117,7 @@ walkful/
 ├─ Tests/                   # WalkfulTests unit tests (run via the Walkful scheme)
 ├─ appstore/                # App Store posters: raw captures, manifest, composed sets
 ├─ website/                 # Marketing site (static, SEO/GEO)
+├─ android/                 # The Android app, in development (#234)
 ├─ docs/                    # Process docs (release guide, device checklist)
 ├─ ci_scripts/              # Xcode Cloud post-clone (xcodegen + SwiftPM resolve)
 ├─ .github/                 # CI workflow, Pages deploy, issue/PR templates
@@ -131,6 +132,7 @@ Generated and git-ignored: `Walkful.xcodeproj`, `Walkful/Info.plist`, `WalkfulWi
 - **[CONTRIBUTING.md](CONTRIBUTING.md):** setup, conventions, workflow, release.
 - **[docs/app-store-release.md](docs/app-store-release.md):** App Store listing copy and the submit checklist.
 - **[docs/device-checklist.md](docs/device-checklist.md):** what to verify on a physical iPhone or Watch, the things the simulator can't show.
+- **[docs/android.md](docs/android.md):** building and running the Android app, and the traps hit so far.
 - **[appstore/README.md](appstore/README.md):** how the App Store posters are captured and composed.
 - **[CHANGELOG.md](CHANGELOG.md):** notable changes.
 - **[AGENTS.md](AGENTS.md):** quick-start context for developers and coding agents, whichever you use.

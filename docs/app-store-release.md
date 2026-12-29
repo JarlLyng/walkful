@@ -22,9 +22,9 @@ Category: **Health & Fitness** · Age rating: **4+** · Sign-in required: **No**
 
 ## 1. App Privacy ("nutrition label")
 
-Since the release that ships Sentry (#222), the label is **no longer "Data Not Collected"**.
-Change it on release day, not before the build is live. App Store Connect → **App Privacy** →
-Edit, then answer that the app collects data, and declare exactly these:
+Since 1.1.5, the release that ships Sentry (#222), the label is **no longer "Data Not Collected"**.
+It was changed on the day 1.1.5 came out, 2026-12-10. App Store Connect → **App Privacy** declares
+exactly these:
 
 | Category | Data type | Linked to the user? | Used for tracking? | Purpose |
 |---|---|---|---|---|
@@ -44,8 +44,8 @@ The label then reads **Data Not Linked to You: Diagnostics, Usage Data**.
 - Other Diagnostic Data is MetricKit's diagnostics and hangs. Sentry's own manifest declares it,
   and every portfolio app with Sentry does too.
 - `Walkful/PrivacyInfo.xcprivacy` declares the same four types; keep the two in step.
-- **The same day, after the label: merge the site PR (#224).** It carries the privacy policy and
-  site wording for this release, and the site deploys on every push to main.
+- A change here goes out on the day the build that needs it is released, not before, together with the
+  privacy policy on the site. The site deploys when a change to `website/` reaches `main`.
 - The marketing website uses cookieless Umami analytics, but that is the website, not the app.
 
 ---
@@ -67,13 +67,7 @@ Calm, private step tracker
 **Promotional text** (≤170 chars). The only listing field that can be changed
 without a submission, including while a version is in review, so it is where a
 new message can go out first. Jarl pastes it on every submission, so each release
-gets one. Live since 1.1.4 (read back from the store on 2026-10-13), 165 chars. **It says
-"Nothing leaves your iPhone", which stops being true when the Sentry build ships**, so replace
-it on that release day:
-```
-Every step counts. A calm, private walking tracker that turns your steps into meaning. Nothing leaves your iPhone, and Pro is one payment the whole family can share.
-```
-For the Sentry release and after, 164 chars:
+gets one. For 1.1.5 and after, 164 chars:
 ```
 Every step counts. A calm, private walking tracker that turns your steps into meaning. Your health data stays on your iPhone, and Pro is one payment for the family.
 ```
@@ -81,7 +75,8 @@ Used for 1.1.3, the coach line, 164 chars:
 ```
 Every step counts. A calm, private walking tracker that turns your steps into meaning. The interval coach now guides you even with your phone locked in your pocket.
 ```
-Older lines that said "nothing ever leaves your phone" are retired with #222; don't reuse them.
+**Retired with 1.1.5, don't reuse:** every line that says "Nothing leaves your iPhone" or "nothing ever
+leaves your phone", 1.1.4's included. The app now sends anonymous crash reports and two counts.
 The trade is "no ads, no accounts" for the family line. Not much is lost: the
 subtitle and the description both still carry the no-subscription point, and
 privacy stays in the closing clause. The family line is carried nowhere else.
@@ -134,7 +129,7 @@ Made by IAMJARL.
 > language you ask for, not the storefront's: use
 > `curl -s "https://itunes.apple.com/lookup?id=6781303837&country=dk&lang=da_dk"`.
 > Without `lang`, it returns the English metadata even for `country=dk`. Also note
-> `languageCodesISO2A` describes the **app binary's** localizations (still EN only),
+> `languageCodesISO2A` describes the **app binary's** localizations,
 > never the store listing's — it is not a check for whether a localized listing is live.
 
 > **Age ratings: the social-media questions (answered 2026-09-08, both No).** Settled, kept
@@ -178,12 +173,7 @@ Walkful: Skridttæller
 Privat gå-app, ingen reklamer
 ```
 
-**Promotional text** (≤170). Live since 1.1.4 (read back 2026-10-13), 154 chars. Like the
-English one, it stops being true with the Sentry build, so replace it on that release day:
-```
-Hvert skridt tæller. En rolig, privat gå-app der gør dine skridt til mening. Intet forlader din iPhone, og Pro er én betaling, som hele familien kan dele.
-```
-For the Sentry release and after, 157 chars:
+**Promotional text** (≤170). For 1.1.5 and after, 157 chars:
 ```
 Hvert skridt tæller. En rolig, privat gå-app der gør dine skridt til mening. Dine sundhedsdata bliver på din iPhone, og Pro er én betaling for hele familien.
 ```
@@ -191,7 +181,8 @@ Used for 1.1.3, the coach line, 146 chars:
 ```
 Hvert skridt tæller. En rolig, privat gå-app der gør dine skridt til mening. Intervalgang-coachen guider dig nu, også med telefonen låst i lommen.
 ```
-Older lines with "intet forlader nogensinde din telefon" are retired with #222.
+Lines with "Intet forlader din iPhone" or "intet forlader nogensinde din telefon" are retired with 1.1.5,
+like the English ones.
 
 **Keywords** (≤100, this is 88). Unverified: the lookup API does not return the keyword
 field, so this is the 1.0.3 plan rather than a reading of what is live. Check it against
@@ -276,8 +267,8 @@ Tip: use the framed brand colours (purple light / lime dark). Keep captions shor
 No account or sign-in is required to use Walkful.
 
 Health data: Walkful reads steps, distance, stairs and active minutes from
-Apple Health (read-only — it never writes data). On first launch the Today
-tab shows a "Connect Apple Health" card; tap Connect and allow access. If the
+Apple Health (read-only, it never writes data). On first launch a short
+introduction asks for access to Apple Health; tap Continue and allow it. If the
 test device has no activity data, step counts may show 0 — you can add sample
 data in the Health app (Browse → Activity → Steps → Add Data) to see the
 dashboard populate.
@@ -294,6 +285,19 @@ from HealthKit. App privacy label: Diagnostics and Usage Data, not linked to the
 user, not used for tracking.
 ```
 
+**What App Review has asked about before,** all before 1.0:
+
+- **"Information Needed" (2.1).** A reviewer's phone has no steps, so the app looks empty and Pro can't be
+  seen. It's a request for information, not a refusal of the build: answer in App Store Connect with how to
+  add steps, how to open Pro, and a short screen recording. The notes above exist to prevent it.
+- **The screen before a permission sheet (5.1.1(iv)).** Its button must be neutral ("Continue"), and there
+  can't be a "Not now" beside it. This holds for a new permission too.
+- **An in-app purchase's promotional image (2.3.2)** can't be the app icon. Walkful Pro has none; leave it
+  empty unless there is a real picture of what it gives.
+
+To film the purchase when Pro is already bought, use a Sandbox tester (App Store Connect → Users and
+Access → Sandbox): the purchase follows the Apple Account, also after the app is deleted.
+
 ---
 
 ## 6. Submit
@@ -305,6 +309,9 @@ user, not used for tracking.
 
 ## 7. After each approval
 
+- Read the live promotional text and description back against this file, in both languages (the lookup
+  command in section 2, and the product page for the promotional text). The promotional text can be changed
+  at any time; a description only goes in with a new version.
 - Cut the CHANGELOG `[Unreleased]` section to a version heading with the date.
-- Tag the release (`git tag vX.Y.Z && git push --tags`) and update the status line in README/AGENTS.md.
+- Tag the commit the build came from, the tip of `release` (`git tag vX.Y.Z <commit> && git push origin vX.Y.Z`), and update the status line in README/AGENTS.md.
 - Watch crash reports and hangs in Sentry (project `walkful`, environment `production`).

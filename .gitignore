@@ -15,7 +15,14 @@ Config/Sentry.local.xcconfig
 
 # macOS
 .DS_Store
+
+# App Store captures. Keep the leading slash: without it this also matches
+# Walkful/Core/Screenshots/ on a Mac, whose disk ignores case, and that source once
+# stayed out of git while every local build worked.
 /screenshots/
+
+# Text for the private hub waits here until the hub has fetched it (#243)
+to-hub/
 
 # Python venv for the poster tooling
 .venv/
