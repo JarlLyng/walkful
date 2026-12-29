@@ -1,5 +1,7 @@
 # Architecture
 
+This is the iPhone app. The Android app in `android/` is a separate one, described in [AGENTS.md](AGENTS.md) and [docs/android.md](docs/android.md).
+
 Walkful is a small, single-target SwiftUI app with **no backend**. Privacy is an architectural property: there are no accounts and no database beyond on-device storage, and health data never leaves the device. The one thing that talks to the network is the anonymous crash and diagnostics reporting in `Core/Diagnostics/Telemetry.swift` (Sentry), which never carries an ID or anything from HealthKit ([docs/SENTRY.md](docs/SENTRY.md)).
 
 ## Principles
@@ -27,9 +29,9 @@ WalkfulApp (@main)
 | Path | Responsibility |
 |------|----------------|
 | `Core/Health/HealthKitService.swift` | `@MainActor @Observable` service. Read-only HealthKit access (steps, distance, flights, active minutes, resting HR, walking speed/steadiness, VO₂max). Today's totals, ~1 year of daily history, monthly totals, trends, records (best day/week/month, streaks, most floors), best time of day, lifetime distance. Live updates via `HKObserverQuery`. |
-| `Core/Persistence/AppSettings.swift` | SwiftData `@Model` singleton: `dailyGoal`, `nudgesEnabled`, `hasOnboarded`, `nudgeStartHour`/`nudgeEndHour` (active-hours window), `useImperial` (km/mi), `adaptiveGoal` + `lastGoalAdjustmentDay` (at most one auto-adjust per day, never overriding a same-day manual change), `lastGoalCelebrationDay` (goal haptic once/day), `hasRequestedReview` (review prompt once ever). **New properties need inline defaults** or existing installs crash on migration. |
+| `Core/Persistence/AppSettings.swift` | SwiftData `@Model` singleton: `dailyGoal`, `nudgesEnabled`, `hasOnboarded`, `nudgeStartHour`/`nudgeEndHour` (active-hours window), `useImperial` (km/mi), `adaptiveGoal` + `lastGoalAdjustmentDay` (at most one auto-adjust per day, never overriding a same-day manual change), `lastGoalCelebrationDay` (goal haptic once/day), `hasRequestedReview` (review prompt once ever). **New properties need a default on the property itself** (see Settings and updates). |
 | `Core/Notifications/NudgeScheduler.swift` | Local `UserNotifications`. Notification permission + keeps `SedentaryMonitor`'s mirrored settings in sync; clears pre-1.0.4 clock-based reminders. All nudges come from the sedentary monitor — nothing fires on a fixed clock (#113). |
-| `Core/Notifications/SedentaryMonitor.swift` | `BackgroundTasks` (`BGAppRefreshTask`) + HealthKit. The smart layer: nudges only when actually sedentary, in-window, rate-limited (~2h). |
+| `Core/Notifications/SedentaryMonitor.swift` | `BackgroundTasks` (`BGAppRefreshTask`) + HealthKit. The only source of nudges: fires only when actually sedentary, in-window, rate-limited (~2h). A failed read is not a still hour. |
 | `Core/Store/Store.swift` | StoreKit 2 (`@MainActor @Observable`). One-time "Walkful Pro" unlock; `isPro` from `Transaction.currentEntitlements`; `purchase()`/`restore()` + updates listener; `purchaseError` surfaces failed/unverified/pending purchases to the paywall. |
 | `Core/CSVExport.swift` | Builds the step-history CSV for the Pro export in Settings (share sheet). |
 | `Core/Haptics.swift` | Small haptics helpers (goal celebration, coach phase changes). |
@@ -43,7 +45,8 @@ WalkfulApp (@main)
 | `Features/Onboarding` | 4-step onboarding; writes goal/nudges to `AppSettings`. |
 | `Features/Today` | Dashboard: ring + meaning line, stat chips, this-week bars, streak, interval-coach CTA. Publishes the widget snapshot. Coach is **Pro-gated** (→ paywall). |
 | `Features/Insights` | **Pro-gated.** Week/month/year trends + year heatmap, best time / longest streak, mobility & fitness (walking speed/steadiness/VO₂max/resting HR), longevity-zone card, brisk-minute trend, records gallery, monthly recap, lifetime milestone. Two-phase load behind a skeleton: the screen appears as soon as history is ready; heavier metrics fill in after. |
-| `Features/Coach` | `IntervalCoach` (model) + `CoachView` — guided easy/brisk interval walk with haptics. |
+| `Features/Coach` | `IntervalCoach` (model) + `CoachView`: guided easy/brisk interval walk with haptics. Time comes from the wall clock, never from counting ticks, since SwiftUI stops ticking when the phone is locked. `CoachCues` schedules every change of pace as a notification when the walk starts, so the cues reach a locked phone (#174). |
+| `Features/Share` | `ShareCardView`: the progress card, drawn to a PNG on the device with `ImageRenderer`. Its colours are fixed (`Tokens.Gradient.export*`), because `ImageRenderer` has no dependable light or dark. |
 | `Features/Paywall` | `PaywallView` — calm one-time-unlock paywall + restore. |
 | `Features/Settings` | Goal stepper + adaptive-goal toggle, units (km/mi), nudge toggle + active-hours window, Walkful Pro section, CSV export (Pro), Rate & Share, privacy note. |
 | `WalkfulWidget/` | WidgetKit extension — `systemSmall` Steps + `systemMedium` "This week" + Lock Screen accessory families. Reads the App Group snapshot via `SharedStore`; a stale (pre-midnight) snapshot renders as 0, and the timeline resets itself at midnight. |
@@ -62,6 +65,17 @@ AppSettings (@Model, @Bindable) ──▶ goal & prefs drive the ring, streaks, 
 
 - Step data is **never copied** into our storage — we read live from HealthKit (the source of truth) and only derive values (records, averages) in memory.
 - `AppSettings` is the only persisted state.
+
+### Reading Apple Health
+
+- **iOS never tells an app that reading was refused.** A refusal looks like no data, so Today shows a hint card when everything is empty instead of an error.
+- **`authState` lives in memory only.** `RootView` asks for access again on every cold launch. iOS doesn't show its sheet twice, and without the call Today would go back to the "Connect Apple Health" card.
+- **Totals come from `.cumulativeSum`, never `.separateBySource`.** HealthKit then drops the iPhone steps that overlap the Watch's, as the Health app does. A total that differs from Apple's Fitness app has been the Watch not having synced yet (#53), so there is no de-duplication of our own.
+- **The screen before Apple's permission sheet has one button, "Continue", and no way past it.** App Review refused "Connect" and "Not now" there (guideline 5.1.1(iv)).
+
+### Settings and updates
+
+A new property on `AppSettings` needs its default **on the property**, written in full: `var day: Date = Date.distantPast`. A default only in `init` leaves everyone who updates with a white screen, because SwiftData can't open the store they have, and it doesn't crash or log why. A fresh install works, so test the update: install over the previous version ([docs/device-checklist.md](docs/device-checklist.md)). The macro also refuses the short form, `.distantPast`.
 
 ## Concurrency
 
@@ -128,7 +142,7 @@ still identical to its English source unless deliberately so.
 
 ## Screenshots
 
-A DEBUG-only screenshot mode (`-screenshots [-screen today|insights|settings]`) injects sample data (`HealthKitService.loadSampleData`) and unlocks Pro (`Store.forcePro`); guards skip live HealthKit loads and the notification prompt. Capture on an iPhone 16 Pro Max sim (1320×2868) — see [CONTRIBUTING.md](CONTRIBUTING.md).
+A DEBUG-only screenshot mode (`-screenshots [-screen today|insights|settings|coach|paywall]`, with `-site` for the marketing site's captures) injects sample data (`HealthKitService.loadSampleData`) and unlocks Pro (`Store.forcePro`); guards skip live HealthKit loads and the notification prompt. Capture on an iPhone 16 Pro Max sim (1320×2868) — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Build & generation
 

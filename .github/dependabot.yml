@@ -1,0 +1,17 @@
+# Updates to the GitHub Actions and to Android's Gradle files. The seven days give a bad
+# release time to be caught. The Swift packages are declared in project.yml, which Dependabot
+# can't read, so those are updated by hand, seven days after their release.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+  - package-ecosystem: gradle
+    directory: /android
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

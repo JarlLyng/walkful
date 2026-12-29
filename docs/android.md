@@ -1,0 +1,108 @@
+# Working on the Android app
+
+What the app does, its permissions and its rules are in [AGENTS.md](../AGENTS.md), "Android". This page
+is how to build it, see it run, and the traps we've hit. The work is tracked in
+[#234](https://github.com/JarlLyng/walkful/issues/234).
+
+## Build and check
+
+```bash
+cd android
+./gradlew :core:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:lintDebug
+```
+
+- **JDK 17.** A Mac with only Homebrew's Java has no system Java, so Gradle needs
+  `export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home`.
+- **`android/local.properties`** (git-ignored) says where the SDK is: `sdk.dir=/path/to/Android/sdk`.
+- **Lint's report** is
+  `app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt`.
+  One warning is expected, `OldTargetApi`: targetSdk stays at 36 for now.
+- **Read the release build's permissions** when a library or the manifest changes. There must be no
+  `INTERNET` (until Sentry) and no Health Connect `WRITE_…`:
+  `aapt2 dump permissions app/build/outputs/apk/release/app-release-unsigned.apk`
+  (`aapt2` is in the SDK's `build-tools/<version>/`).
+- **If the Android check fails while fetching a plugin from Maven,** run it again before you look at
+  the code. It has happened once.
+
+## The emulator
+
+Walkful has its own: AVD `Walkful_Pixel` (Pixel 7, API 36), always on port 5620.
+
+```bash
+~/Library/Android/sdk/emulator/emulator -avd Walkful_Pixel -port 5620
+```
+
+- **Always `adb -s emulator-5620`.** Another app's emulator or a real phone may be connected too. Before
+  `emu kill`, check that `adb -s emulator-5620 emu avd name` answers `Walkful_Pixel`.
+- **Put it back when you're done:** English, light, and not kept awake.
+
+An emulator has no steps, so the debug build has its own switches. A store build has none of them
+(`src/release` holds empty versions):
+
+| To see | Where in the debug build |
+|---|---|
+| A year of walks, with resting heart rate and VO₂max | the bottom of Today. Asks for write access first |
+| Pro | the bottom of Insights |
+| A coach walk with 10-second phases | the coach's first screen |
+| A move reminder in 10 seconds | Settings, with move reminders on. Close the app while you wait |
+
+The sample walks are at 08:00, 12:30 and 18:00 each day. A move reminder needs a still hour, so none comes
+within the hour after one of them, by the emulator's clock.
+
+## Useful commands
+
+All of them after `adb -s emulator-5620`, and `<app>` is `com.iamjarl.walkful`:
+
+| To | Command |
+|---|---|
+| Take a screenshot when `screencap` hangs | `emu screenrecord screenshot /absolute/path.png` |
+| Find where to tap | `shell uiautomator dump`, never by scaling a screenshot |
+| Switch the app to Danish | `shell cmd locale set-app-locales <app> --locales da-DK` (back: `en-US`) |
+| Switch to dark | `shell cmd uimode night yes` |
+| Read what the app has saved | `shell run-as <app> cat shared_prefs/settings.xml` (also `nudges.xml`, `widgets.xml`) |
+| Give a Health Connect permission | `shell pm grant <app> android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND` |
+| Redraw a widget now | `shell am broadcast -a androidx.glance.appwidget.action.DEBUG_UPDATE -n <app>/.StepsWidgetReceiver` (or `.WeekWidgetReceiver`) |
+| Take a widget off the Home Screen | `shell input motionevent DOWN`, `MOVE` and `UP` onto "Remove". `draganddrop` doesn't work |
+
+## Traps we've hit
+
+- **Every Health Connect call goes off the main thread,** also the ones that look instant.
+  `getSdkStatus` and `getGrantedPermissions` ask another process, and called on the main thread they were
+  part of why the app froze at launch. `Health.kt` runs all of them in `io { }`; keep new ones there.
+- **"Open Health Connect" uses `HealthConnectClient.ACTION_HEALTH_CONNECT_SETTINGS`.** The platform's
+  `ACTION_MANAGE_HEALTH_PERMISSIONS` is for the system only, and starting it from an app crashes with a
+  `SecurityException`. It compiles without a warning.
+- **After two refusals Health Connect stops showing its dialog,** and the request comes straight back.
+  That is why Settings opens Health Connect instead of asking again.
+- **Glance draws at most 10 children in a row or a column** and drops the rest without a word. The week
+  widget lost two days that way. Use padding for the gaps, not spacers.
+- **WorkManager won't run a periodic job before its time,** not even when `cmd jobscheduler run` forces it.
+  Use the debug button for reminders, and test the widgets' refresh after its 30 minutes.
+- **"Walkful isn't responding" isn't always the app.** On a busy Mac the emulator stalls, and a
+  `uiautomator dump` can be enough to cause it. Look before you blame the code:
+  `logcat` for a new "Input dispatching timed out", and
+  `shell dumpsys dropbox --print data_app_anr` for the main thread's stack. An old dialog also stays on
+  screen until it's answered; a cold start (`-no-snapshot-load`) clears them.
+
+## Not checked yet
+
+- A real phone: steps the phone counts itself, the coach locked in a pocket, and how late Android runs
+  the reminders and the widgets' refresh when the phone has been still for long.
+- Android 14 and 15. Everything so far ran on API 36.
+- Home Screens other than the Pixel's.
+- The coach's screen without Pro.
+
+## Left before Google Play
+
+- CSV export, the share card, rate and share, Pro through Play Billing, and Sentry (with `INTERNET`, and
+  the envelope check from [SENTRY.md](SENTRY.md)).
+- The upload key and a script that builds the signed bundle. Neither exists yet; `app/build.gradle.kts`
+  already reads the key from the environment.
+- R8, which is off today, and then a walk through the whole app as a release build.
+- `connect-client` 1.2.0 as a stable release, or a decision to ship on the alpha.
+- Play's declarations: Health apps (a reason for each permission) and the `health` foreground service (with a
+  video of the coach).
+- The privacy page and Data safety, which have to name what the site doesn't mention today: the physical
+  activity permission, which reads nothing; the steps read in the background for the widgets and the move
+  reminders; the widgets' snapshot, kept on the phone while a widget is placed; and Android's backup of the
+  settings.

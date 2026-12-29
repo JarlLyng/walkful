@@ -15,8 +15,13 @@ Watch where noted) before each App Store submission.
 - [ ] For IAP: a **Sandbox tester** account configured
       (**Settings → Developer → Sandbox Apple Account** on iOS 16+).
 
+## Updating from the previous version
+- [ ] Install the new build **over** the version in the App Store, without deleting it first. The app opens
+      as before, with your goal and settings kept, and not on a white screen. A fresh install can't show
+      this fault (ARCHITECTURE.md, "Settings and updates").
+
 ## HealthKit (authorized data path)
-- [ ] First launch → onboarding → **Connect Apple Health** → allow read access.
+- [ ] First launch → onboarding → "Connect Apple Health" → **Continue** → allow read access.
 - [ ] Today shows real steps, distance, active minutes, floors (not zeros).
 - [ ] Progress ring fills to today's value and the "meaning" line matches.
 - [ ] **Relaunch the app (cold)** → it goes **straight to the dashboard**, does

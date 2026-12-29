@@ -8,8 +8,8 @@ import UserNotifications
 /// the user has been still during their active-hours window (and hasn't been
 /// nudged recently), fires a gentle local notification. Entirely on-device.
 ///
-/// Background firing is opportunistic — iOS decides when to run refresh tasks —
-/// so this complements, rather than replaces, a light baseline schedule.
+/// Background firing is opportunistic: iOS decides when to run refresh tasks, so a
+/// nudge can come late or not at all. Nothing fires on a fixed clock instead (#113).
 enum SedentaryMonitor {
 
     static let taskID = "com.iamjarl.walkful.sedentary-check"

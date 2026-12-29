@@ -8,7 +8,7 @@ All notable changes to Walkful are documented here. Format based on
 ### Changed
 - **The privacy line in Settings says nothing identifies you,** rather than that the reports carry no ID. Sentry gives each launch random IDs that point to no phone and no person, so "no ID" said more than the app does. The site, the store text and `docs/SENTRY.md` say the same (#231).
 
-## [1.1.5] — unreleased — anonymous crash reports, and purchases that finish
+## [1.1.5] — 2026-12-10 — anonymous crash reports, and purchases that finish
 
 ### Added
 - **Anonymous crash reports, with Sentry.** When the app crashes or hangs, a report goes to Sentry so the bug can be found and fixed, along with Apple's daily performance diagnostics and two counts: which main screen was opened, and that move reminders were turned on. Every install reports as the same anonymous user, with no installation ID, device ID or IP address, and nothing from Apple Health goes into any of it. Screenshots, session replay and automatic breadcrumbs are off. What is sent and how it was checked is in `docs/SENTRY.md` (#222).
