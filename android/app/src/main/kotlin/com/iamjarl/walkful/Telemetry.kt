@@ -58,6 +58,8 @@ object Telemetry {
             // iOS and Android share the Sentry project and the app ID, and have version lines of
             // their own. The platform in the name keeps their releases apart.
             o.release = "${BuildConfig.APPLICATION_ID}.android@${BuildConfig.VERSION_NAME}+${BuildConfig.VERSION_CODE}"
+            // Which R8 mapping reads this build's stack traces. The same on every phone.
+            BuildConfig.SENTRY_PROGUARD_UUID.takeIf { it.isNotEmpty() }?.let { o.proguardUuid = it }
             // Deprecated, and still the strictest: with it off everything personal is off. Setting any
             // part of its successor, dataCollection, turns the parts left unset on. Version 9 drops
             // this switch, so every part has to be turned off by name then.

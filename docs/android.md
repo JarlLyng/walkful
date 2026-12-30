@@ -43,6 +43,38 @@ Sentry files its crash reports under, and a bundle keeps it when it's promoted f
   us, so if it's lost it can be reset in Play Console.
 - **Without a Sentry DSN it stops** ([SENTRY.md](SENTRY.md), "Android"), so no version ships with crash
   reports silently off.
+- **It keeps the bundle's R8 mapping** in `~/.android/mappings/walkful/`. A crash can't be read without it, so
+  upload it to Sentry when the bundle goes to Google Play ([SENTRY.md](SENTRY.md), "Android").
+
+## The release build is not the debug build
+
+R8 shrinks, optimizes and renames the release build, and only that one (`app/proguard-rules.pro`). What works
+in debug can break there, so walk through a release build after a new library, a library upgrade or a new
+rule. It can go on the emulator over the debug app, and keeps its data and permissions:
+
+```bash
+cd android && ./gradlew :app:assembleRelease
+zipalign -f -P 16 4 app/build/outputs/apk/release/app-release-unsigned.apk /tmp/walkful.apk
+apksigner sign --ks ~/.android/debug.keystore --ks-pass pass:android /tmp/walkful.apk
+adb -s emulator-5620 install -r /tmp/walkful.apk
+```
+
+(`zipalign` and `apksigner` are in the SDK's `build-tools/<version>/`.)
+
+- **It has none of the debug switches.** For Pro, after `adb root`, write `ownsPro` as `true` in
+  `shared_prefs/store.xml` while the app is closed. A move reminder comes at once when the app is opened again
+  with the clock set 30 minutes ahead, if the last hour is still.
+- **"Missing class" stops the build.** The rule R8 suggests is in
+  `app/build/outputs/mapping/release/missing_rules.txt`. Find out why the class is missing before you add it.
+- **A class whose name is saved on the phone** needs a rule to keep it, or the next version can't find it again.
+- **How much R8 may change** is in the bundle, `BUNDLE-METADATA/com.android.tools/r8.json`. Google Play asks for at
+  least 25% on each of the three from 2027-02-15, for apps with more than 10 MB of code. Walkful is above 90%
+  and well below 10 MB.
+
+**Last walked through:** 2026-12-30, API 36. Health Connect from the first question on, Today, Insights, a coach
+walk in the background, both widgets and their previews, a move reminder, the CSV export, the shared picture,
+the feedback mail, the paywall without Google Play, Danish and dark, an update from one R8 build to another,
+and what Sentry gets.
 
 ## The emulator
 
@@ -112,6 +144,8 @@ All of them after `adb -s emulator-5620`, and `<app>` is `com.iamjarl.walkful`:
   `shell top`, the emulator is out of memory: start it with `-memory 4096`.
 - **Changing the theme and the text size while the app is open** can stall the emulator for minutes: black
   screens and taps that go nowhere. Set both right after it starts, before Walkful is opened.
+- **The widget picker shows only the icon** after another build with the same `versionCode` is installed on top.
+  Android drops the drawn previews, and the app draws them once per version. A real update has a new number.
 - **"Running multiple emulators with the same AVD", when none is running,** means lock files left from a
   crash. Check that no `qemu` process has the AVD, then remove `hardware-qemu.ini.lock` and
   `multiinstance.lock` from `~/.android/avd/Walkful_Pixel.avd`.
@@ -123,7 +157,8 @@ All of them after `adb -s emulator-5620`, and `<app>` is `com.iamjarl.walkful`:
 - Android 14 and 15. Everything so far ran on API 36.
 - Home Screens other than the Pixel's.
 - **A real purchase:** the price, buying, a pending payment, restoring and a refund, all against Google Play.
-  It needs a build on a Play track, the product in Play Console, and a license tester. The rules are tested
+  It needs a build on a Play track, the product in Play Console, and a license tester. That build has gone
+  through R8, so it's also the first real purchase with it. The rules are tested
   in `core`, and the screen has been seen with a made-up price and a pending payment.
 - That the billing library works with Google Play with its logging left out. Without Google Play it behaves
   the same with and without. Check it in the first purchase.
@@ -137,9 +172,6 @@ All of them after `adb -s emulator-5620`, and `<app>` is `com.iamjarl.walkful`:
   build with the billing library is on a track, and internal testing is enough. Then buy it as a license
   tester, before anyone else gets the app.
 - Rating and sharing the app, once there is a page on Google Play to link to.
-- R8, which is off today, and then a walk through the whole app as a release build. With R8 on, its mapping
-  file has to go to Sentry, or the stack traces can't be read. R8 will miss the classes left out of the
-  billing library and needs `-dontwarn com.google.android.datatransport.**`.
 - `connect-client` 1.2.0 as a stable release, or a decision to ship on the alpha.
 - Play's declarations: Health apps (a reason for each permission) and the `health` foreground service (with a
   video of the coach).

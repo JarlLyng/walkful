@@ -273,6 +273,9 @@ build's switches, the traps we've hit, what hasn't been checked and what is left
   Google Play on the owner's Mac. The upload key and its password stay outside the repo; never print the
   password or write it to a file. Release builds without the key, as in CI, are unsigned. Uploads to Play
   need the owner's OK, each time. How: [docs/android.md](docs/android.md), "A bundle for Google Play".
+- **R8** shrinks, optimizes and renames release builds, so they can fail where debug works. After a new
+  library, an upgrade or a new rule in `proguard-rules.pro`, walk through a release build in the emulator:
+  [docs/android.md](docs/android.md), "The release build is not the debug build".
 
 ### Features that do NOT exist on Android
 - No walking steadiness (Health Connect has no such type), and no walking speed as iOS shows it.
