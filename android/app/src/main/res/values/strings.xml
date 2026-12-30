@@ -61,7 +61,7 @@
 
     <string name="privacy_link">Privacy</string>
     <string name="privacy_title">Your health data</string>
-    <string name="privacy_body">Walkful reads your steps, distance, floors, active minutes, resting heart rate and VO₂max from Health Connect, only with your permission, to show your progress. It works everything out on your phone. It keeps two small things there: today\'s steps and your last 7 days, for a Walkful widget on your Home Screen and only while one is there, and the time of the last move reminder, so reminders stay hours apart. If you allow it, Walkful reads your steps in the background to keep that widget up to date and, with move reminders on, to notice an hour of sitting still. Nothing from Health Connect is sent anywhere, shared or sold, and Walkful has no accounts.</string>
+    <string name="privacy_body">Walkful reads your steps, distance, floors, active minutes, resting heart rate and VO₂max from Health Connect, only with your permission, to show your progress. It works everything out on your phone. It keeps two small things there: today\'s steps and your last 7 days, for a Walkful widget on your Home Screen and only while one is there, and the time of the last move reminder, so reminders stay hours apart. If you allow it, Walkful reads your steps in the background to keep that widget up to date and, with move reminders on, to notice an hour of sitting still. If you share your progress or export your steps, the picture or file is made on your phone and goes only where you choose. Walkful itself sends nothing from Health Connect anywhere, never shares or sells it, and has no accounts.</string>
     <string name="privacy_policy">Read the privacy policy</string>
 
     <!-- Insights -->
@@ -218,4 +218,29 @@
     <string name="action_reminders_title">Build a consistent habit</string>
     <string name="action_reminders">Your quietest day is usually %1$s. Gentle reminders help you stay on track.</string>
     <string name="action_reminders_button">Turn on reminders</string>
+
+    <!-- The CSV export (Pro) and feedback, in Settings (#234) -->
+    <string name="your_data">Your data</string>
+    <string name="export_steps">Export steps (CSV)</string>
+    <string name="export_caption">Your day-by-day step history as a CSV file, made on your phone and saved where you choose. Your data, your export.</string>
+    <string name="export_pro">The export comes with Walkful Pro, a one-time unlock.</string>
+    <string name="export_saved">The file is saved.</string>
+    <string name="export_no_steps">There are no steps to export yet.</string>
+    <string name="export_not_allowed">Walkful isn\'t allowed to read your steps. Allow it in Health Connect, then export again.</string>
+    <string name="export_failed">The file couldn\'t be saved. Try again, or choose another place.</string>
+    <string name="feedback">Feedback</string>
+    <string name="send_feedback">Send feedback</string>
+    <string name="feedback_caption">Opens an email to %1$s with the app and Android version filled in. Nothing is sent until you send it.</string>
+    <string name="feedback_no_mail">No mail app found. Write to %1$s.</string>
+
+    <!-- The shared progress card (#234) -->
+    <string name="share_progress">Share your progress as an image</string>
+    <string name="share_failed">The image couldn\'t be made. Try again.</string>
+    <string name="card_steps">steps</string>
+    <string name="card_goal_reached">Goal reached</string>
+    <string name="card_week">THIS WEEK</string>
+    <plurals name="card_days_at_goal">
+        <item quantity="one">%1$d DAY AT GOAL THIS YEAR</item>
+        <item quantity="other">%1$d DAYS AT GOAL THIS YEAR</item>
+    </plurals>
 </resources>

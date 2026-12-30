@@ -40,6 +40,22 @@ class TodayModel(app: Application) : AndroidViewModel(app) {
 
     private var loading: Job? = null
 
+    /**
+     * What the shared image shows (ShareCard.kt), or null before Today has been read. Free for
+     * everyone, as on iOS; Pro adds the year.
+     */
+    fun shareCard(isPro: Boolean): ShareCard? {
+        val today = state.today ?: return null
+        val history = state.history ?: return null
+        return ShareCard(
+            steps = today.steps,
+            goal = state.goal,
+            week = history.weekDays.map { it.steps },
+            streak = history.currentStreak(state.goal),
+            year = if (isPro) history.recentDays(364).map { it.steps } else emptyList(),
+        )
+    }
+
     fun refresh() {
         if (loading?.isActive == true) return
         loading = viewModelScope.launch { load() }

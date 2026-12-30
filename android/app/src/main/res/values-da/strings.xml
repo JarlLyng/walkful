@@ -58,7 +58,7 @@
 
     <string name="privacy_link">Privatliv</string>
     <string name="privacy_title">Dine sundhedsdata</string>
-    <string name="privacy_body">Walkful læser dine skridt, din distance, dine etager, dine aktive minutter, din hvilepuls og dit kondital fra Health Connect, kun med din tilladelse, for at vise dit fremskridt. Den regner det hele ud på telefonen. Den gemmer to små ting der: dagens skridt og dine seneste 7 dage til en Walkful-widget på din startskærm, og kun mens den er der, og tidspunktet for den seneste bevægelses-påmindelse, så påmindelserne kommer med timers mellemrum. Hvis du tillader det, læser Walkful dine skridt i baggrunden for at holde widgetten opdateret og, når bevægelses-påmindelser er slået til, for at opdage en time, hvor du har siddet stille. Intet fra Health Connect bliver sendt nogen steder, delt eller solgt, og Walkful har ingen konti.</string>
+    <string name="privacy_body">Walkful læser dine skridt, din distance, dine etager, dine aktive minutter, din hvilepuls og dit kondital fra Health Connect, kun med din tilladelse, for at vise dit fremskridt. Den regner det hele ud på telefonen. Den gemmer to små ting der: dagens skridt og dine seneste 7 dage til en Walkful-widget på din startskærm, og kun mens den er der, og tidspunktet for den seneste bevægelses-påmindelse, så påmindelserne kommer med timers mellemrum. Hvis du tillader det, læser Walkful dine skridt i baggrunden for at holde widgetten opdateret og, når bevægelses-påmindelser er slået til, for at opdage en time, hvor du har siddet stille. Hvis du deler dit fremskridt eller eksporterer dine skridt, bliver billedet eller filen lavet på telefonen og kommer kun derhen, hvor du vælger. Walkful sender ikke selv noget fra Health Connect nogen steder, deler eller sælger det aldrig og har ingen konti.</string>
     <string name="privacy_policy">Læs privatlivspolitikken (på engelsk)</string>
 
     <!-- Insights -->
@@ -215,4 +215,29 @@
     <string name="action_reminders_title">Byg en stabil vane</string>
     <string name="action_reminders">Din stilleste dag er typisk %1$s. Blide påmindelser hjælper dig med at holde fast.</string>
     <string name="action_reminders_button">Slå påmindelser til</string>
+
+    <!-- CSV-eksporten (Pro) og feedback, i Indstillinger (#234) -->
+    <string name="your_data">Dine data</string>
+    <string name="export_steps">Eksportér skridt (CSV)</string>
+    <string name="export_caption">Din skridthistorik dag for dag som CSV-fil, lavet på telefonen og gemt, hvor du vælger. Dine data, din eksport.</string>
+    <string name="export_pro">Eksporten hører til Walkful Pro, et engangskøb.</string>
+    <string name="export_saved">Filen er gemt.</string>
+    <string name="export_no_steps">Der er ingen skridt at eksportere endnu.</string>
+    <string name="export_not_allowed">Walkful må ikke læse dine skridt. Tillad det i Health Connect, og eksportér så igen.</string>
+    <string name="export_failed">Filen kunne ikke gemmes. Prøv igen, eller vælg et andet sted.</string>
+    <string name="feedback">Feedback</string>
+    <string name="send_feedback">Giv feedback</string>
+    <string name="feedback_caption">Åbner en mail til %1$s med app- og Android-version udfyldt. Intet bliver sendt, før du selv sender den.</string>
+    <string name="feedback_no_mail">Der er ingen mailapp. Skriv til %1$s.</string>
+
+    <!-- Delekortet med dit fremskridt (#234) -->
+    <string name="share_progress">Del dit fremskridt som et billede</string>
+    <string name="share_failed">Billedet kunne ikke laves. Prøv igen.</string>
+    <string name="card_steps">skridt</string>
+    <string name="card_goal_reached">Målet er nået</string>
+    <string name="card_week">DENNE UGE</string>
+    <plurals name="card_days_at_goal">
+        <item quantity="one">%1$d DAG I MÅL I ÅR</item>
+        <item quantity="other">%1$d DAGE I MÅL I ÅR</item>
+    </plurals>
 </resources>

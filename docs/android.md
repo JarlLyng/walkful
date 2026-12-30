@@ -91,11 +91,13 @@ All of them after `adb -s emulator-5620`, and `<app>` is `com.iamjarl.walkful`:
 - Android 14 and 15. Everything so far ran on API 36.
 - Home Screens other than the Pixel's.
 - The coach's screen without Pro.
+- The feedback mail in a real mail app. The emulator's Gmail has no account, so the draft itself has only
+  been checked by the tests.
 
 ## Left before Google Play
 
-- CSV export, the share card, rate and share, Pro through Play Billing, and Sentry (with `INTERNET`, and
-  the envelope check from [SENTRY.md](SENTRY.md)).
+- Pro through Play Billing, rating and sharing the app, the goal haptic and the review prompt, and Sentry
+  (with `INTERNET`, and the envelope check from [SENTRY.md](SENTRY.md)).
 - The upload key and a script that builds the signed bundle. Neither exists yet; `app/build.gradle.kts`
   already reads the key from the environment.
 - R8, which is off today, and then a walk through the whole app as a release build.

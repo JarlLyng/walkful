@@ -155,8 +155,8 @@ tracked in the hub's Walkful backlog; fold it into the next touch.
 
 The Android app lives in `android/` and is not released. Its scope is the owner's, set in #234:
 every iOS feature that Health Connect and Android can feed. Today, Insights, the interval-walking
-coach, the Home Screen widgets, Settings and move reminders are built; CSV export, the share card,
-Pro and Sentry follow.
+coach, the Home Screen widgets, Settings, move reminders, the CSV export and the share card are
+built; Pro and Sentry follow.
 
 **Before you build or run it, read [docs/android.md](docs/android.md):** the emulator, the debug
 build's switches, the traps we've hit, what hasn't been checked and what is left before Google Play.
@@ -169,7 +169,9 @@ build's switches, the traps we've hit, what hasn't been checked and what is left
   `HealthStatsTests`, plus Insights' longevity zone, best time of day and month change, and the
   interval walk's timing (`IntervalWalk`, with the cases of `IntervalCoachTests`), and the widgets'
   snapshot (`WidgetSnapshot`, with the cases of `DailySnapshotTests`), and the move reminders' rules
-  (`Nudge`, from `SedentaryMonitor` and `NudgeScheduler`, which have no iOS tests). A change to that
+  (`Nudge`, from `SedentaryMonitor` and `NudgeScheduler`, which have no iOS tests), and the CSV
+  export and the feedback mail (`CsvExport` and `Feedback`, with the cases of `CSVExportTests` and
+  `FeedbackTests`). A change to that
   logic on one platform goes to the other in the same PR.
   CI: `.github/workflows/android.yml`, on pull requests that touch `android/`.
 - **Design tokens:** `android/app/src/main/kotlin/com/iamjarl/design/DesignTokens.kt` is
@@ -215,8 +217,17 @@ build's switches, the traps we've hit, what hasn't been checked and what is left
   shows each widget drawn from a sample.
 - **Settings** is a third tab (`SettingsScreen.kt`), as iOS's Settings where Android has the
   feature: daily goal (1,000 to 30,000, in steps of 500), adaptive goal, units, move reminders,
-  adding a widget, and the privacy page. Pro, Your data and the rating rows come with their
-  milestones.
+  the CSV export, adding a widget, feedback by mail, and the privacy page. Pro comes with Play
+  Billing. Rating and sharing the app wait for a page on Google Play to link to.
+- **CSV export** (Pro, in Settings), the same `Date,Steps` file as iOS. It's saved through Android's
+  own file picker, since Android's share sheet has no "Save to Files" as iOS's does; nothing is kept
+  in the app. It starts at the first day with steps: Health Connect answers 0 for days Walkful can't
+  read, and the file mustn't claim those were days without steps.
+- **The share card** (`ShareCard.kt`, `Sharing.kt`), as iOS's: a button on Today's streak card, free
+  for everyone, with the year for Pro. It's drawn on the phone in fixed colours and at a fixed size,
+  whatever the theme or text size, and handed over through a `FileProvider` that can lend out
+  `cache/shared` and nothing else. The picture stays there while the other app sends it; Walkful
+  deletes one more than an hour old when it opens.
 - **Move reminders** (`Nudges.kt`), as iOS's nudges: a WorkManager job every 30 minutes reads the
   last hour of steps and, with fewer than 250 inside the person's hours and at least 2 hours after
   the last one, posts a local notification on the `move-reminders` channel. It stays quiet during a
@@ -235,7 +246,8 @@ build's switches, the traps we've hit, what hasn't been checked and what is left
   from Health Connect, or worked out from it, in any event, breadcrumb, tag, attribute or count.
 - **Backup:** on, for the settings file only (`res/xml/data_extraction_rules.xml`), the owner's
   choice. The app reads Health Connect each time; the only health data it keeps is the widgets'
-  snapshot, on the phone, while a widget is placed. The time of the last move reminder is kept
+  snapshot, on the phone, while a widget is placed, and for a while the last shared picture, in the
+  cache, which no backup copies. The time of the last move reminder is kept
   too, also outside backup.
 - **Signing:** the upload key isn't made yet. It stays outside the repo, on the owner's Mac, as the
   hub's `ANDROID.md` §3 says. Release builds without

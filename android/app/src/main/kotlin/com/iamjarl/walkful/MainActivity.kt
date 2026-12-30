@@ -1,16 +1,20 @@
 package com.iamjarl.walkful
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
 import androidx.activity.viewModels
@@ -39,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.Lifecycle
@@ -46,8 +51,10 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import com.iamjarl.design.DesignTokens.Palette
+import com.iamjarl.walkful.core.Feedback
 import com.iamjarl.walkful.core.IntervalWalk
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -61,7 +68,7 @@ private enum class Tab(val label: Int, val icon: Int) {
 
 /**
  * Walkful on Android (#234): Today, Insights, Settings, the interval-walking coach, the Home Screen
- * widgets and move reminders so far; the rest of the agreed scope follows.
+ * widgets, move reminders, the CSV export and the shared progress card so far; Pro follows.
  * Colours, spacing and type come from the IAMJARL design tokens (Theme.kt).
  */
 class MainActivity : ComponentActivity() {
@@ -80,6 +87,7 @@ class MainActivity : ComponentActivity() {
             Widgets.checkRefresh(this@MainActivity)
             Widgets.publishPreviews(this@MainActivity)
             Nudges.sync(this@MainActivity)
+            Sharing.clearOld(this@MainActivity)
         }
         setContent {
             WalkfulTheme {
@@ -197,6 +205,9 @@ class MainActivity : ComponentActivity() {
                 }
 
                 val connect = { askHealthConnect.launch(today.health.permissions()) }
+                val saveCsv = rememberLauncherForActivityResult(CreateDocument("text/csv")) { uri ->
+                    if (uri != null) settingsModel.export(uri)
+                }
                 // Each tab keeps its scroll position while the other is shown, as on iOS.
                 val saved = rememberSaveableStateHolder()
                 Box(Modifier.fillMaxSize().background(Aurora.backdrop())) {
@@ -230,6 +241,7 @@ class MainActivity : ComponentActivity() {
                                         },
                                         isPro = isPro,
                                         onCoach = { coachOpen = true },
+                                        onShare = { today.shareCard(isPro)?.let { card -> scope.launch { share(card) } } },
                                     )
                                     Tab.INSIGHTS -> InsightsScreen(
                                         state = insights.state,
@@ -247,19 +259,30 @@ class MainActivity : ComponentActivity() {
                                     )
                                     Tab.SETTINGS -> SettingsScreen(
                                         state = settingsModel.state,
+                                        isPro = isPro,
                                         onGoal = settingsModel::setGoal,
                                         onAdaptiveGoal = settingsModel::setAdaptiveGoal,
                                         onImperial = settingsModel::setImperial,
                                         onReminders = { on -> if (on) turnOnReminders() else settingsModel.setReminders(false) },
                                         onStartHour = settingsModel::setStartHour,
                                         onEndHour = settingsModel::setEndHour,
-                                        onAllowBackground = openHealthConnect,
+                                        onOpenHealthConnect = openHealthConnect,
                                         onNotificationSettings = {
                                             startActivity(
                                                 Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                                                     .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
                                             )
                                         },
+                                        onExport = {
+                                            scope.launch {
+                                                if (today.health.stepsNotAllowed()) {
+                                                    settingsModel.exportNotAllowed()
+                                                } else {
+                                                    saveCsv.launch("walkful-steps.csv")
+                                                }
+                                            }
+                                        },
+                                        onFeedback = ::sendFeedback,
                                         onPrivacy = { startActivity(Intent(this@MainActivity, PrivacyActivity::class.java)) },
                                         onDebugCheck = if (DebugNudge.AVAILABLE) {
                                             { DebugNudge.checkSoon(this@MainActivity) }
@@ -273,6 +296,28 @@ class MainActivity : ComponentActivity() {
                     }
                 }
             }
+        }
+    }
+
+    private suspend fun share(card: ShareCard) {
+        try {
+            Sharing.share(this, card)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Most likely no room for the picture. Nothing about the error is logged or sent.
+            Toast.makeText(this, R.string.share_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** Opens the person's own mail app with the address and the versions filled in, as on iOS (#182). */
+    private fun sendFeedback() {
+        val info = packageManager.getPackageInfo(packageName, 0)
+        val uri = Feedback.mailUri(info.versionName.orEmpty(), info.longVersionCode, Build.VERSION.RELEASE).toUri()
+        try {
+            startActivity(Intent(Intent.ACTION_SENDTO, uri))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(this, getString(R.string.feedback_no_mail, Feedback.ADDRESS), Toast.LENGTH_LONG).show()
         }
     }
 }
