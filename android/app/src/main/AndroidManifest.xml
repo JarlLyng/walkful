@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Walkful reads from Health Connect and writes nothing to it. Each Health Connect permission below is
-     for a figure the app shows, and each one is justified in Play's Health apps declaration (#234). No
-     INTERNET permission: this build sends nothing anywhere. -->
+     for a figure the app shows, and each one is justified in Play's Health apps declaration (#234).
+     INTERNET is for Sentry alone (Telemetry.kt), and nothing from Health Connect goes there. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
@@ -18,8 +18,10 @@
     <!-- The Home Screen widgets: today's steps and the last 7 days, refreshed every 30 minutes while
          Walkful isn't open. -->
     <uses-permission android:name="android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND" />
+    <!-- Anonymous crash reports and two counts (Telemetry.kt, docs/SENTRY.md). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <!-- WorkManager, which runs that refresh, asks for the network state for work that waits for a
-         network. Walkful has none and no internet at all, so it goes. Its other one, starting after
+         network. Walkful has none, and Sentry does without it, so it goes. Its other one, starting after
          a restart, stays: it brings the refresh back after the phone restarts. -->
     <uses-permission
         android:name="android.permission.ACCESS_NETWORK_STATE"
@@ -38,6 +40,7 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <application
+        android:name=".WalkfulApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
@@ -45,6 +48,11 @@
         android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.Walkful">
+
+        <!-- Sentry starts from WalkfulApplication with the anonymous options, never on its own. -->
+        <meta-data
+            android:name="io.sentry.auto-init"
+            android:value="false" />
 
         <activity
             android:name=".MainActivity"

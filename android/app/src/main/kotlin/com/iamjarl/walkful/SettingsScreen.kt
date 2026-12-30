@@ -298,6 +298,7 @@ fun SettingsScreen(
                 trailing = R.drawable.ic_chevron_right,
                 onClick = onPrivacy,
             )
+            Caption(stringResource(R.string.privacy_telemetry))
         }
 
         // The support pages tell people to read the version here, as on iOS.

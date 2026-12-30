@@ -60,6 +60,7 @@
     <string name="privacy_link">Privatliv</string>
     <string name="privacy_title">Dine sundhedsdata</string>
     <string name="privacy_body">Walkful læser dine skridt, din distance, dine etager, dine aktive minutter, din hvilepuls og dit kondital fra Health Connect, kun med din tilladelse, for at vise dit fremskridt. Den regner det hele ud på telefonen. Den gemmer to små ting der: dagens skridt og dine seneste 7 dage til en Walkful-widget på din startskærm, og kun mens den er der, og tidspunktet for den seneste bevægelses-påmindelse, så påmindelserne kommer med timers mellemrum. Hvis du tillader det, læser Walkful dine skridt i baggrunden for at holde widgetten opdateret og, når bevægelses-påmindelser er slået til, for at opdage en time, hvor du har siddet stille. Hvis du deler dit fremskridt eller eksporterer dine skridt, bliver billedet eller filen lavet på telefonen og kommer kun derhen, hvor du vælger. Walkful sender ikke selv noget fra Health Connect nogen steder, deler eller sælger det aldrig og har ingen konti.</string>
+    <string name="privacy_telemetry">Walkful sender anonyme crashrapporter og to optællinger af brug, så fejl kan blive rettet. Intet i dem identificerer dig eller din telefon, og intet af det kommer fra Health Connect.</string>
     <string name="privacy_policy">Læs privatlivspolitikken (på engelsk)</string>
 
     <!-- Insights -->

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Debug builds only: write sample steps to an emulator's Health Connect (SampleSteps.kt). A store
-     build never has these permissions. -->
+     build never has these permissions. And let the telemetry check reach the Mac (docs/SENTRY.md). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.health.WRITE_STEPS" />
     <uses-permission android:name="android.permission.health.WRITE_DISTANCE" />
@@ -8,4 +8,6 @@
     <uses-permission android:name="android.permission.health.WRITE_ACTIVITY_INTENSITY" />
     <uses-permission android:name="android.permission.health.WRITE_RESTING_HEART_RATE" />
     <uses-permission android:name="android.permission.health.WRITE_VO2_MAX" />
+
+    <application android:networkSecurityConfig="@xml/network_security_config" />
 </manifest>

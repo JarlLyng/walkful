@@ -63,6 +63,7 @@
     <string name="privacy_link">Privacy</string>
     <string name="privacy_title">Your health data</string>
     <string name="privacy_body">Walkful reads your steps, distance, floors, active minutes, resting heart rate and VO₂max from Health Connect, only with your permission, to show your progress. It works everything out on your phone. It keeps two small things there: today\'s steps and your last 7 days, for a Walkful widget on your Home Screen and only while one is there, and the time of the last move reminder, so reminders stay hours apart. If you allow it, Walkful reads your steps in the background to keep that widget up to date and, with move reminders on, to notice an hour of sitting still. If you share your progress or export your steps, the picture or file is made on your phone and goes only where you choose. Walkful itself sends nothing from Health Connect anywhere, never shares or sells it, and has no accounts.</string>
+    <string name="privacy_telemetry">Walkful sends anonymous crash reports and two usage counts, so bugs get fixed. Nothing in them identifies you or your phone, and none of it comes from Health Connect.</string>
     <string name="privacy_policy">Read the privacy policy</string>
 
     <!-- Insights -->

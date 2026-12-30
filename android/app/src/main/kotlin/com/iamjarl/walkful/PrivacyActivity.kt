@@ -63,6 +63,7 @@ class PrivacyActivity : ComponentActivity() {
                             modifier = Modifier.semantics { heading() },
                         )
                         Text(stringResource(R.string.privacy_body), style = MaterialTheme.typography.bodyLarge, color = Palette.Text.secondary)
+                        Text(stringResource(R.string.privacy_telemetry), style = MaterialTheme.typography.bodyLarge, color = Palette.Text.secondary)
                         TextButton(onClick = {
                             startActivity(Intent(Intent.ACTION_VIEW, PRIVACY_URL.toUri()))
                         }) {

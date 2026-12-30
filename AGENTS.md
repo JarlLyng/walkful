@@ -156,14 +156,14 @@ tracked in the hub's Walkful backlog; fold it into the next touch.
 The Android app lives in `android/` and is not released. Its scope is the owner's, set in #234:
 every iOS feature that Health Connect and Android can feed. Today, Insights, the interval-walking
 coach, the Home Screen widgets, Settings, move reminders, the CSV export and the share card are
-built; Pro and Sentry follow.
+built, with Sentry's anonymous crash reports; Pro follows.
 
 **Before you build or run it, read [docs/android.md](docs/android.md):** the emulator, the debug
 build's switches, the traps we've hit, what hasn't been checked and what is left before Google Play.
 
 - **Toolchain:** Kotlin and Jetpack Compose, AGP 9.5 and Gradle 9.9, JDK 17. compileSdk 37.1,
   targetSdk 36, minSdk 34. Package `com.iamjarl.walkful`.
-- **Build & test:** `cd android && ./gradlew :core:testDebugUnitTest :app:assembleDebug :app:lintDebug`.
+- **Build & test:** `cd android && ./gradlew :core:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug :app:lintDebug`.
   `android/core` is the step logic in plain Kotlin, ported from `HealthKitService` (streaks, the
   recent average, the adapted goal, the meaning line) with the same test cases as
   `HealthStatsTests`, plus Insights' longevity zone, best time of day and month change, and the
@@ -242,8 +242,14 @@ build's switches, the traps we've hit, what hasn't been checked and what is left
   resting heart rate and VO₂max, to an emulator's Health Connect (an emulator has no steps) and
   holds the write permissions. The release
   source set has a no-op, so a store build can't write to Health Connect.
-- **No `INTERNET` permission yet.** It comes with Sentry, under the same rules as iOS: nothing read
-  from Health Connect, or worked out from it, in any event, breadcrumb, tag, attribute or count.
+- **Sentry** (`Telemetry.kt`), under the same rules as iOS: anonymous crash reports, hangs, crash-free
+  sessions and the two counts (`screen.opened`, with no `paywall` yet, and `reminders.turned_on`).
+  Nothing read from Health Connect, or worked out from it, in any event, breadcrumb, tag, attribute or
+  count. What is sent is a list of what may go, so a field a new SDK version adds stays on the phone.
+  Left out on purpose: which permissions are granted, which says what health data someone let in, and
+  every number in an error's text. `INTERNET` is there for this alone. Without a DSN, a local build's
+  normal state, nothing is sent; a signed build without one stops. Rules, DSN and the check after an SDK
+  upgrade: [docs/SENTRY.md](docs/SENTRY.md), "Android".
 - **Backup:** on, for the settings file only (`res/xml/data_extraction_rules.xml`), the owner's
   choice. The app reads Health Connect each time; the only health data it keeps is the widgets'
   snapshot, on the phone, while a widget is placed, and for a while the last shared picture, in the
