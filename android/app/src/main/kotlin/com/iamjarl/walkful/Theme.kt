@@ -5,6 +5,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import com.iamjarl.design.DesignTokens
@@ -83,6 +85,17 @@ object Aurora {
             listOf(Color(0xFF15101F), ColorToken.Dark.Background.app),
             isSystemInDarkTheme(),
         ),
+    )
+
+    /** The bars on a shared image, from [top] to [bottom]: the dark colours always, as on iOS. */
+    fun exportBars(top: Float, bottom: Float): Brush =
+        Brush.verticalGradient(listOf(ColorToken.Dark.primary, blue), startY = top, endY = bottom)
+
+    /** A shared image's backdrop, corner to corner: the dark colours always, as on iOS. */
+    fun exportBackdrop(size: Size): Brush = Brush.linearGradient(
+        listOf(Color(0xFF15101F), ColorToken.black),
+        start = Offset.Zero,
+        end = Offset(size.width, size.height),
     )
 
     /** The ring's track: a derived UI value, black at 8% in light and white at 12% in dark. */

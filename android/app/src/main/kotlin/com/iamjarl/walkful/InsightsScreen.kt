@@ -73,7 +73,7 @@ import kotlin.math.roundToInt
 fun InsightsScreen(
     state: InsightsState,
     isPro: Boolean,
-    onConnect: () -> Unit,
+    connect: Connect,
     onRetry: () -> Unit,
     /** Turns move reminders on, or null when they are on already or can't work on this phone. */
     onTurnOnReminders: (() -> Unit)?,
@@ -82,7 +82,7 @@ fun InsightsScreen(
     ScreenColumn {
         ScreenHeader(stringResource(R.string.insights))
         when (state.phase) {
-            InsightsState.Phase.CONNECT -> ConnectCard(onConnect)
+            InsightsState.Phase.CONNECT -> ConnectCard(connect)
             InsightsState.Phase.UNAVAILABLE -> HealthIssueCard(HealthIssue.UNAVAILABLE, onRetry)
             InsightsState.Phase.NEEDS_UPDATE -> HealthIssueCard(HealthIssue.NEEDS_UPDATE, onRetry)
             InsightsState.Phase.FAILED -> HealthIssueCard(HealthIssue.FAILED, onRetry)

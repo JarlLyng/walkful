@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,26 +64,27 @@ import java.time.format.DateTimeFormatter
 
 /**
  * Today, as on iOS (Walkful/Features/Today/TodayView.swift): the ring with the meaning line, the
- * day's figures, this week's bars and the streak. Figures no app writes to Health Connect are left
- * out rather than shown as 0. The coach card, the goal haptic, the review prompt and sharing come
- * with the features they belong to (#234).
+ * day's figures, this week's bars, and the streak with a button to share it as an image. Figures no
+ * app writes to Health Connect are left out rather than shown as 0. The goal haptic and the review
+ * prompt aren't here yet (#234).
  */
 @Composable
 fun TodayScreen(
     state: TodayState,
-    onConnect: () -> Unit,
+    connect: Connect,
     onOpenHealthConnect: () -> Unit,
     onRetry: () -> Unit,
     onSample: (() -> Unit)?,
     isPro: Boolean,
     onCoach: () -> Unit,
+    onShare: () -> Unit,
 ) {
     ScreenColumn {
         Header(state.date)
         when (state.phase) {
             TodayState.Phase.LOADING -> Unit
-            TodayState.Phase.READY -> Dashboard(state, onOpenHealthConnect, isPro, onCoach)
-            TodayState.Phase.CONNECT -> ConnectCard(onConnect)
+            TodayState.Phase.READY -> Dashboard(state, onOpenHealthConnect, isPro, onCoach, onShare)
+            TodayState.Phase.CONNECT -> ConnectCard(connect)
             TodayState.Phase.UNAVAILABLE -> HealthIssueCard(HealthIssue.UNAVAILABLE, onRetry)
             TodayState.Phase.NEEDS_UPDATE -> HealthIssueCard(HealthIssue.NEEDS_UPDATE, onRetry)
             TodayState.Phase.FAILED -> HealthIssueCard(HealthIssue.FAILED, onRetry)
@@ -104,7 +106,13 @@ private fun Header(date: LocalDate) {
 }
 
 @Composable
-private fun Dashboard(state: TodayState, onOpenHealthConnect: () -> Unit, isPro: Boolean, onCoach: () -> Unit) {
+private fun Dashboard(
+    state: TodayState,
+    onOpenHealthConnect: () -> Unit,
+    isPro: Boolean,
+    onCoach: () -> Unit,
+    onShare: () -> Unit,
+) {
     val today = state.today ?: return
     val history = state.history ?: return
     val goal = state.goal
@@ -194,19 +202,25 @@ private fun Dashboard(state: TodayState, onOpenHealthConnect: () -> Unit, isPro:
     val streak = history.currentStreak(goal)
     if (streak > 0) {
         Card {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(
-                    pluralStringResource(R.plurals.streak, streak, streak),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = Palette.Text.primary,
-                )
-                val best = maxOf(streak, history.longestStreak(goal))
-                Text(
-                    pluralStringResource(R.plurals.best_streak, best, best),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Palette.Text.secondary,
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        pluralStringResource(R.plurals.streak, streak, streak),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = Palette.Text.primary,
+                    )
+                    val best = maxOf(streak, history.longestStreak(goal))
+                    Text(
+                        pluralStringResource(R.plurals.best_streak, best, best),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Palette.Text.secondary,
+                    )
+                }
+                // Only ever on the person's own tap; sharing is never suggested.
+                IconButton(onClick = onShare) {
+                    Icon(painterResource(R.drawable.ic_share), contentDescription = stringResource(R.string.share_progress), tint = Palette.primary)
+                }
             }
         }
     }

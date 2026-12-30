@@ -98,6 +98,9 @@ class Health(private val context: Context) {
     // screen still long enough for an ANR. That happened at launch on a loaded emulator.
     suspend fun granted(): Set<String> = io { client.permissionController.getGrantedPermissions() }
 
+    /** Whether Health Connect is there but doesn't let Walkful read steps. */
+    suspend fun stepsNotAllowed(): Boolean = availability() == Availability.AVAILABLE && STEPS !in granted()
+
     /** Today's figures. A figure is null when its permission isn't granted or no app wrote it today. */
     data class Today(
         val steps: Int,
