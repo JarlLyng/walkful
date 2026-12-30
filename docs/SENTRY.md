@@ -176,6 +176,7 @@ core SDK only (`sentry-android-core`): no NDK, no replay, no Gradle plugin.
 | Phone | Make, model, processor type, memory, screen size, whether it's an emulator, language and time zone |
 | System | Android's version and build |
 | The error | Type, stack trace, and its text with every number as `#` |
+| The build | The ID of its R8 mapping, the same on every phone, as iOS sends its dSYM's |
 
 Two of those are Walkful's own, because of Health Connect:
 
@@ -204,6 +205,19 @@ Android version is never counted with the iOS version of the same number. `envir
 `android/local.properties`. Without one the app never starts Sentry. A DSN with the wrong shape stops the
 build, and so does a signed build without one.
 
+**Reading a crash.** R8 renames the code in a release build, so a stack trace says `s2.a` until Sentry has the
+bundle's mapping. `android/scripts/bundle-release.sh` gives each bundle an ID, which the app sends as a debug
+image of type `proguard`, and keeps the mapping as `~/.android/mappings/walkful/<versionCode>-<ID>-mapping.txt`.
+Upload it when the bundle goes to Google Play:
+
+```bash
+sentry-cli upload-proguard --org iamjarl --project walkful --uuid <ID> <mapping file>
+```
+
+`sentry-cli` 3.4.0 has `--uuid` but leaves it out of its help. Without it Sentry files the mapping under another ID
+and never finds it. To read a trace by hand: `retrace <mapping file> <trace file>`, from
+the Android SDK's command-line tools.
+
 **The envelope check,** after every SDK upgrade, with the stand-in from above on port 8971 (the emulator
 reaches the Mac at `10.0.2.2`, and only debug builds may talk to it without encryption):
 
@@ -217,6 +231,11 @@ it). A crash and a hang arrive when the app is opened again. Before the first st
 `files/INSTALLATION` with `adb shell run-as`. Pass means the list above for iOS, and also: no permission, no
 `7646` (the number in the test errors), no path from `/data/app`, and nothing outside the tables here.
 
+Check a release build too, since R8 changes only that one. It has no `telemetryCheck` and can't send without
+encryption, so give `src/release` the debug build's `DebugTelemetry.kt`, its `network_security_config.xml` and a
+manifest that names it, build with `-PsentryProguardUuid=<any UUID in lower case>`, and take all three out again
+before you commit.
+
 **One limit, the SDK's own:** a crash is saved after the reports already on their way, and the SDK waits 4
 seconds for that. A crash just after launch, on a network that takes the connection and never answers, is
 lost. With no connection at all it's saved, and sent the next time.
@@ -229,7 +248,8 @@ an upgrade of the billing library, look for that line in `logcat`, and check tha
 called `com.google.android.datatransport.events`.
 
 **Last checked:** sentry-android 8.69.1, 2026-12-30, on API 36: an error, a crash, a hang, a crash with no
-connection, sessions and both counts. Passed.
+connection, sessions and both counts. Passed. The same day a release build after R8: an error, a crash, a hang,
+sessions and both counts. Passed, and the crash and the error read back to file and line with the mapping.
 
 ## Changing what is sent
 

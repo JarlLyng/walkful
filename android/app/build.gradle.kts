@@ -40,6 +40,14 @@ android {
         // Android's own version line, set by what the build holds, not by the iOS version.
         versionName = "1.0"
         buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
+        // The ID of this build's R8 mapping, which Sentry needs to turn a stack trace back into names.
+        // scripts/bundle-release.sh makes one for each bundle. It's the same on every phone, so it
+        // points to no one. Empty in every other build.
+        val proguardUuid = providers.gradleProperty("sentryProguardUuid").orElse("").get()
+        require(proguardUuid.isEmpty() || Regex("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}").matches(proguardUuid)) {
+            "sentryProguardUuid isn't a UUID in lower case."
+        }
+        buildConfigField("String", "SENTRY_PROGUARD_UUID", "\"$proguardUuid\"")
     }
 
     // Signing for a bundle to Play with the owner's upload key, as in WODrounds and It's chopped.
@@ -70,6 +78,12 @@ android {
         }
         getByName("release") {
             if (canSign) signingConfig = signingConfigs.getByName("upload")
+            // R8 shrinks, optimizes and renames the store build. Google Play asks for it from
+            // 2027-02-15 when an app has more than 10 MB of code. Check a release build in the
+            // emulator after a new library or a new rule: a debug build doesn't go through R8.
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // `production` only for the bundle meant for the store, so test runs aren't read as real
             // crashes. A bundle keeps its environment when it's promoted from a test track.
             val environment = System.getenv("WALKFUL_SENTRY_ENVIRONMENT") ?: "internal"
