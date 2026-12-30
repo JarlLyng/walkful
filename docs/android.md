@@ -42,9 +42,12 @@ An emulator has no steps, so the debug build has its own switches. A store build
 | To see | Where in the debug build |
 |---|---|
 | A year of walks, with resting heart rate and VO₂max | the bottom of Today. Asks for write access first |
-| Pro | the bottom of Insights |
+| Pro, on or off | the bottom of Insights |
 | A coach walk with 10-second phases | the coach's first screen |
 | A move reminder in 10 seconds | Settings, with move reminders on. Close the app while you wait |
+
+**Nothing can be bought on the emulator.** It has no Google Play, so the paywall always says it can't be
+reached. That is also what a phone without a connection shows.
 
 The sample walks are at 08:00, 12:30 and 18:00 each day. A move reminder needs a still hour, so none comes
 within the hour after one of them, by the emulator's clock.
@@ -59,7 +62,7 @@ All of them after `adb -s emulator-5620`, and `<app>` is `com.iamjarl.walkful`:
 | Find where to tap | `shell uiautomator dump`, never by scaling a screenshot |
 | Switch the app to Danish | `shell cmd locale set-app-locales <app> --locales da-DK` (back: `en-US`) |
 | Switch to dark | `shell cmd uimode night yes` |
-| Read what the app has saved | `shell run-as <app> cat shared_prefs/settings.xml` (also `nudges.xml`, `widgets.xml`) |
+| Read what the app has saved | `shell run-as <app> cat shared_prefs/settings.xml` (also `goal.xml`, `nudges.xml`, `store.xml`, `widgets.xml`) |
 | Give a Health Connect permission | `shell pm grant <app> android.permission.health.READ_HEALTH_DATA_IN_BACKGROUND` |
 | Redraw a widget now | `shell am broadcast -a androidx.glance.appwidget.action.DEBUG_UPDATE -n <app>/.StepsWidgetReceiver` (or `.WeekWidgetReceiver`) |
 | Take a widget off the Home Screen | `shell input motionevent DOWN`, `MOVE` and `UP` onto "Remove". `draganddrop` doesn't work |
@@ -87,6 +90,8 @@ All of them after `adb -s emulator-5620`, and `<app>` is `com.iamjarl.walkful`:
   `shell dumpsys dropbox --print data_app_anr` for the main thread's stack. An old dialog also stays on
   screen until it's answered; a cold start (`-no-snapshot-load`) clears them. If `kswapd0` is at the top of
   `shell top`, the emulator is out of memory: start it with `-memory 4096`.
+- **Changing the theme and the text size while the app is open** can stall the emulator for minutes: black
+  screens and taps that go nowhere. Set both right after it starts, before Walkful is opened.
 - **"Running multiple emulators with the same AVD", when none is running,** means lock files left from a
   crash. Check that no `qemu` process has the AVD, then remove `hardware-qemu.ini.lock` and
   `multiinstance.lock` from `~/.android/avd/Walkful_Pixel.avd`.
@@ -97,19 +102,27 @@ All of them after `adb -s emulator-5620`, and `<app>` is `com.iamjarl.walkful`:
   the reminders and the widgets' refresh when the phone has been still for long.
 - Android 14 and 15. Everything so far ran on API 36.
 - Home Screens other than the Pixel's.
-- The coach's screen without Pro.
+- **A real purchase:** the price, buying, a pending payment, restoring and a refund, all against Google Play.
+  It needs a build on a Play track, the product in Play Console, and a license tester. The rules are tested
+  in `core`, and the screen has been seen with a made-up price and a pending payment.
+- That the billing library works with Google Play with its logging left out. Without Google Play it behaves
+  the same with and without. Check it in the first purchase.
+- Google Play's question about a review. Without Google Play it's asked for and nothing shows.
 - The feedback mail in a real mail app. The emulator's Gmail has no account, so the draft itself has only
   been checked by the tests.
 
 ## Left before Google Play
 
-- Pro through Play Billing, with `paywall` added to the screens Sentry counts, rating and sharing the app,
-  the goal haptic and the review prompt.
+- The product `com.iamjarl.walkful.pro` in Play Console, with the owner's price. It can only be made once a
+  build with the billing library is on a track, and internal testing is enough. Then buy it as a license
+  tester, before anyone else gets the app.
+- Rating and sharing the app, once there is a page on Google Play to link to.
 - The upload key and a script that builds the signed bundle. Neither exists yet; `app/build.gradle.kts`
   already reads the key from the environment. The script passes `WALKFUL_SENTRY_ENVIRONMENT=production` for
   the bundle meant for the store, and the DSN has to be in place first ([SENTRY.md](SENTRY.md), "Android").
 - R8, which is off today, and then a walk through the whole app as a release build. With R8 on, its mapping
-  file has to go to Sentry, or the stack traces can't be read.
+  file has to go to Sentry, or the stack traces can't be read. R8 will miss the classes left out of the
+  billing library and needs `-dontwarn com.google.android.datatransport.**`.
 - `connect-client` 1.2.0 as a stable release, or a decision to ship on the alpha.
 - Play's declarations: Health apps (a reason for each permission) and the `health` foreground service (with a
   video of the coach).

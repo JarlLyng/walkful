@@ -181,12 +181,13 @@ class SettingsModel(app: Application) : AndroidViewModel(app) {
 
 /**
  * Settings, as on iOS (Walkful/Features/Settings/SettingsView.swift): the daily goal, units, move
- * reminders, the CSV export, how to add a widget, feedback, and privacy. Walkful Pro comes with Play
- * Billing, and rating and sharing the app when there is a page on Google Play to link to (#234).
+ * reminders, Walkful Pro, the CSV export, how to add a widget, feedback, and privacy. Rating and
+ * sharing the app come when there is a page on Google Play to link to (#234).
  */
 @Composable
 fun SettingsScreen(
     state: SettingsState,
+    store: StoreState,
     isPro: Boolean,
     onGoal: (Int) -> Unit,
     onAdaptiveGoal: (Boolean) -> Unit,
@@ -196,6 +197,8 @@ fun SettingsScreen(
     onEndHour: (Int) -> Unit,
     onOpenHealthConnect: () -> Unit,
     onNotificationSettings: () -> Unit,
+    onUnlock: () -> Unit,
+    onRestore: () -> Unit,
     onExport: () -> Unit,
     onFeedback: () -> Unit,
     onPrivacy: () -> Unit,
@@ -253,6 +256,25 @@ fun SettingsScreen(
             Reminders(state, onReminders, onStartHour, onEndHour, onOpenHealthConnect, onNotificationSettings, onDebugCheck)
         }
 
+        Section(stringResource(R.string.pro_name)) {
+            if (isPro) {
+                LinkRow(stringResource(R.string.pro_unlocked), icon = R.drawable.ic_check_circle, onClick = null)
+            } else {
+                Column {
+                    LinkRow(
+                        stringResource(R.string.pro_unlock),
+                        icon = R.drawable.ic_lock,
+                        trailing = R.drawable.ic_chevron_right,
+                        onClick = onUnlock,
+                    )
+                    TextButton(onClick = onRestore, enabled = !store.isBusy, contentPadding = PaddingValues(0.dp)) {
+                        Text(stringResource(R.string.pro_restore), color = Palette.Text.secondary)
+                    }
+                }
+                StoreMessage(store)
+            }
+        }
+
         Section(stringResource(R.string.your_data)) {
             val working = state.export == SettingsState.Export.WORKING
             Column {
@@ -260,7 +282,7 @@ fun SettingsScreen(
                     stringResource(R.string.export_steps),
                     icon = R.drawable.ic_save,
                     trailing = if (isPro) null else R.drawable.ic_lock,
-                    onClick = onExport.takeIf { isPro && !working },
+                    onClick = (if (isPro) onExport else onUnlock).takeIf { !working },
                 )
                 // How it went, under the row it belongs to, and read aloud when it changes.
                 val result = when (state.export) {

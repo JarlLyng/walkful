@@ -33,7 +33,7 @@ object Telemetry {
 
     /** The screens a `screen.opened` count may name. Fixed values only. */
     enum class Screen(val value: String) {
-        TODAY("today"), INSIGHTS("insights"), SETTINGS("settings"), COACH("coach")
+        TODAY("today"), INSIGHTS("insights"), SETTINGS("settings"), COACH("coach"), PAYWALL("paywall")
     }
 
     /** The only attributes a count may carry, the same as iOS. */

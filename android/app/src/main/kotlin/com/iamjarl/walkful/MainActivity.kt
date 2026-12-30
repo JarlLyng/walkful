@@ -40,6 +40,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -68,13 +70,14 @@ private enum class Tab(val label: Int, val icon: Int, val screen: Telemetry.Scre
 
 /**
  * Walkful on Android (#234): Today, Insights, Settings, the interval-walking coach, the Home Screen
- * widgets, move reminders, the CSV export and the shared progress card so far; Pro follows.
+ * widgets, move reminders, the CSV export, the shared progress card and Walkful Pro.
  * Colours, spacing and type come from the IAMJARL design tokens (Theme.kt).
  */
 class MainActivity : ComponentActivity() {
     private val today: TodayModel by viewModels()
     private val insights: InsightsModel by viewModels()
     private val settingsModel: SettingsModel by viewModels()
+    private val store: StoreModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -158,6 +161,12 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
+                // What the account owns can change while Walkful is away: a payment that went through,
+                // or a refund.
+                LaunchedEffect(lifecycle) {
+                    lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { store.refresh() }
+                }
+
                 // The coach covers the tabs while it is open, and always while a walk is on, as the
                 // full-screen coach on iOS. A walk goes on in the background; back leaves it be.
                 val walk by Coach.walk.collectAsStateWithLifecycle()
@@ -171,13 +180,12 @@ class MainActivity : ComponentActivity() {
                 }
                 // Before the coach, which covers the tab: closing it doesn't open the tab again, as on iOS.
                 CountOpened(tab.screen)
-                if (coachOpen || walk.hasStarted) {
+                if ((coachOpen && isPro) || walk.hasStarted) {
                     CountOpened(Telemetry.Screen.COACH)
                     BackHandler(enabled = !walk.hasStarted) { coachOpen = false }
                     Box(Modifier.fillMaxSize().background(Aurora.backdrop())) {
                         CoachScreen(
                             walk = walk,
-                            isPro = isPro,
                             cuesUnavailable = cuesUnavailable,
                             onRounds = Coach::setRounds,
                             onStart = { seconds ->
@@ -211,6 +219,24 @@ class MainActivity : ComponentActivity() {
                     return@WalkfulTheme
                 }
 
+                // The paywall covers the tabs too, and goes as soon as Pro is open.
+                var paywallOpen by rememberSaveable { mutableStateOf(false) }
+                LaunchedEffect(isPro) { if (isPro) paywallOpen = false }
+                if (paywallOpen && !isPro) {
+                    val close = {
+                        paywallOpen = false
+                        store.clearMessage()
+                    }
+                    CountOpened(Telemetry.Screen.PAYWALL)
+                    BackHandler(onBack = close)
+                    LaunchedEffect(Unit) { store.paywallOpened() }
+                    Box(Modifier.fillMaxSize().background(Aurora.backdrop())) {
+                        PaywallScreen(store.state, onBuy = { store.buy(this@MainActivity) }, onRestore = store::restore, onClose = close)
+                    }
+                    return@WalkfulTheme
+                }
+                val openPaywall = { paywallOpen = true }
+
                 val connect = Connect(
                     refused = connectRefused,
                     ask = { askHealthConnect.launch(today.health.permissions()) },
@@ -224,36 +250,44 @@ class MainActivity : ComponentActivity() {
                 Box(Modifier.fillMaxSize().background(Aurora.backdrop())) {
                     Scaffold(
                         containerColor = Color.Transparent,
-                        bottomBar = { TabBar(tab) { tab = it } },
+                        bottomBar = {
+                            TabBar(tab) {
+                                tab = it
+                                store.clearMessage()
+                            }
+                        },
                     ) { padding ->
                         Box(Modifier.padding(padding).consumeWindowInsets(padding)) {
                             saved.SaveableStateProvider(tab) {
                                 when (tab) {
-                                    Tab.TODAY -> TodayScreen(
-                                        state = today.state,
-                                        connect = connect,
-                                        onOpenHealthConnect = openHealthConnect,
-                                        onRetry = { today.refresh() },
-                                        onSample = if (SampleSteps.AVAILABLE) {
-                                            {
-                                                scope.launch {
-                                                    val needed = SampleSteps.permissions(today.health) + today.health.permissions()
-                                                    if (today.health.granted().containsAll(needed)) {
-                                                        SampleSteps.write(today.health)
-                                                        today.refresh()
-                                                        insights.refresh(force = true)
-                                                    } else {
-                                                        askHealthConnect.launch(needed)
+                                    Tab.TODAY -> {
+                                        GoalReached(today, this@MainActivity)
+                                        TodayScreen(
+                                            state = today.state,
+                                            connect = connect,
+                                            onOpenHealthConnect = openHealthConnect,
+                                            onRetry = { today.refresh() },
+                                            onSample = if (SampleSteps.AVAILABLE) {
+                                                {
+                                                    scope.launch {
+                                                        val needed = SampleSteps.permissions(today.health) + today.health.permissions()
+                                                        if (today.health.granted().containsAll(needed)) {
+                                                            SampleSteps.write(today.health)
+                                                            today.refresh()
+                                                            insights.refresh(force = true)
+                                                        } else {
+                                                            askHealthConnect.launch(needed)
+                                                        }
                                                     }
                                                 }
-                                            }
-                                        } else {
-                                            null
-                                        },
-                                        isPro = isPro,
-                                        onCoach = { coachOpen = true },
-                                        onShare = { today.shareCard(isPro)?.let { card -> scope.launch { share(card) } } },
-                                    )
+                                            } else {
+                                                null
+                                            },
+                                            isPro = isPro,
+                                            onCoach = { if (isPro) coachOpen = true else openPaywall() },
+                                            onShare = { today.shareCard(isPro)?.let { card -> scope.launch { share(card) } } },
+                                        )
+                                    }
                                     Tab.INSIGHTS -> InsightsScreen(
                                         state = insights.state,
                                         isPro = isPro,
@@ -262,6 +296,7 @@ class MainActivity : ComponentActivity() {
                                         onTurnOnReminders = settingsModel.state.let {
                                             if (!it.reminders && it.status?.canWork == true) turnOnReminders else null
                                         },
+                                        onUnlock = openPaywall,
                                         onDebugPro = if (DebugPro.AVAILABLE) {
                                             { on -> ProStatus.setForDebug(this@MainActivity, on) }
                                         } else {
@@ -270,6 +305,7 @@ class MainActivity : ComponentActivity() {
                                     )
                                     Tab.SETTINGS -> SettingsScreen(
                                         state = settingsModel.state,
+                                        store = store.state,
                                         isPro = isPro,
                                         onGoal = settingsModel::setGoal,
                                         onAdaptiveGoal = settingsModel::setAdaptiveGoal,
@@ -284,6 +320,8 @@ class MainActivity : ComponentActivity() {
                                                     .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
                                             )
                                         },
+                                        onUnlock = openPaywall,
+                                        onRestore = store::restore,
                                         onExport = {
                                             scope.launch {
                                                 if (today.health.stepsNotAllowed()) {
@@ -342,6 +380,24 @@ private fun CountOpened(screen: Telemetry.Screen) {
     LaunchedEffect(screen) {
         if (counted != screen) Telemetry.screenOpened(screen)
         counted = screen
+    }
+}
+
+/**
+ * Marks the goal once a day with a haptic, and at such a moment asks once ever for a review, as on
+ * iOS. Only while Today itself is on screen, so never during a walk or over the paywall.
+ */
+@Composable
+private fun GoalReached(today: TodayModel, activity: ComponentActivity) {
+    val haptics = LocalHapticFeedback.current
+    val state = today.state
+    LaunchedEffect(state.today?.steps, state.goal, state.date) {
+        if (!today.takeGoalMoment()) return@LaunchedEffect
+        haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+        if (today.asksForReview()) {
+            delay(1_500)
+            if (Review.ask(activity)) today.reviewAsked()
+        }
     }
 }
 

@@ -22,6 +22,7 @@ import io.sentry.protocol.User
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -148,7 +149,7 @@ class TelemetryTest {
 
     @Test
     fun theScreensACountMayNameAreAFixedList() {
-        assertEquals(listOf("today", "insights", "settings", "coach"), Telemetry.Screen.entries.map { it.value })
+        assertEquals(listOf("today", "insights", "settings", "coach", "paywall"), Telemetry.Screen.entries.map { it.value })
     }
 
     @Test
@@ -167,5 +168,19 @@ class TelemetryTest {
         assertEquals(Telemetry.ANONYMOUS_USER, event.user?.id)
         assertNull(event.contexts.device)
         assertTrue(event.breadcrumbs.isNullOrEmpty())
+    }
+
+    /** Google's billing library would log to Google through the first, and never calls the second. */
+    @Test
+    fun googlesOwnLoggingStaysOutOfTheApp() {
+        for (name in listOf(
+            "com.google.android.datatransport.runtime.TransportRuntime",
+            "com.google.android.datatransport.cct.CctBackendFactory",
+            "com.google.android.gms.location.LocationServices",
+        )) {
+            assertThrows(name, ClassNotFoundException::class.java) { Class.forName(name, false, javaClass.classLoader) }
+        }
+        // The library itself is there, so the names above aren't missing by accident.
+        Class.forName("com.android.billingclient.api.BillingClient", false, javaClass.classLoader)
     }
 }

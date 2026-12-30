@@ -106,6 +106,16 @@ dependencies {
     // Anonymous crash reports, sessions and two counts (Telemetry.kt, docs/SENTRY.md). The core SDK
     // only: no NDK, no replay and no Gradle plugin. Run the envelope check after every upgrade.
     implementation("io.sentry:sentry-android-core:8.69.1")
+    // Walkful Pro through Google Play (StoreModel.kt). The library logs its calls to Google through
+    // datatransport, with the phone's model and carrier. Walkful sends nothing but Sentry's anonymous
+    // reports, so that part is left out; the library says it skips logging and works on. It brings
+    // Google's location library too, which it never calls. TelemetryTest keeps both out.
+    implementation("com.android.billingclient:billing-ktx:9.2.1") {
+        exclude(group = "com.google.android.datatransport")
+        exclude(group = "com.google.android.gms", module = "play-services-location")
+    }
+    // Google Play's own question about a review (Review.kt).
+    implementation("com.google.android.play:review-ktx:2.0.2")
 
     testImplementation("junit:junit:4.13.2")
 }

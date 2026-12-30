@@ -230,6 +230,18 @@ fun ConnectCard(connect: Connect) {
     }
 }
 
+/** The one filled button on a screen. */
+@Composable
+fun PrimaryButton(title: String, enabled: Boolean = true, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(DesignTokens.Radius.md),
+        colors = ButtonDefaults.buttonColors(containerColor = Palette.primary, contentColor = Palette.onPrimary),
+    ) { Text(title, modifier = Modifier.padding(vertical = Spacing.xs)) }
+}
+
 @Composable
 fun InfoCard(title: String, message: String, action: Pair<String, () -> Unit>? = null) {
     Card {

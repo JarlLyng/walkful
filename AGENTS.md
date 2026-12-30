@@ -155,8 +155,8 @@ tracked in the hub's Walkful backlog; fold it into the next touch.
 
 The Android app lives in `android/` and is not released. Its scope is the owner's, set in #234:
 every iOS feature that Health Connect and Android can feed. Today, Insights, the interval-walking
-coach, the Home Screen widgets, Settings, move reminders, the CSV export and the share card are
-built, with Sentry's anonymous crash reports; Pro follows.
+coach, the Home Screen widgets, Settings, move reminders, the CSV export, the share card and Walkful
+Pro are built, with Sentry's anonymous crash reports. Rating and sharing the app follow.
 
 **Before you build or run it, read [docs/android.md](docs/android.md):** the emulator, the debug
 build's switches, the traps we've hit, what hasn't been checked and what is left before Google Play.
@@ -171,7 +171,7 @@ build's switches, the traps we've hit, what hasn't been checked and what is left
   snapshot (`WidgetSnapshot`, with the cases of `DailySnapshotTests`), and the move reminders' rules
   (`Nudge`, from `SedentaryMonitor` and `NudgeScheduler`, which have no iOS tests), and the CSV
   export and the feedback mail (`CsvExport` and `Feedback`, with the cases of `CSVExportTests` and
-  `FeedbackTests`). A change to that
+  `FeedbackTests`), and what a purchase and a reached goal mean (`ProOwnership` and `GoalMoment`). A change to that
   logic on one platform goes to the other in the same PR.
   CI: `.github/workflows/android.yml`, on pull requests that touch `android/`.
 - **Design tokens:** `android/app/src/main/kotlin/com/iamjarl/design/DesignTokens.kt` is
@@ -217,8 +217,22 @@ build's switches, the traps we've hit, what hasn't been checked and what is left
   shows each widget drawn from a sample.
 - **Settings** is a third tab (`SettingsScreen.kt`), as iOS's Settings where Android has the
   feature: daily goal (1,000 to 30,000, in steps of 500), adaptive goal, units, move reminders,
-  the CSV export, adding a widget, feedback by mail, and the privacy page. Pro comes with Play
-  Billing. Rating and sharing the app wait for a page on Google Play to link to.
+  Walkful Pro, the CSV export, adding a widget, feedback by mail, and the privacy page. Rating and
+  sharing the app wait for a page on Google Play to link to.
+- **Walkful Pro** (`StoreModel.kt`, `PaywallScreen.kt`), a one-time product through Play Billing 9.2.1,
+  with the App Store's product ID, `com.iamjarl.walkful.pro`. Permanent once it's made in Play Console.
+  What a purchase means is in `core` (`ProOwnership`): a pending one opens nothing yet, and a paid one is
+  acknowledged, or Google refunds it after three days. Google Play is asked each time Walkful comes to
+  the front, so a refund closes Pro. Its last answer is kept in `store.xml`, outside backup, so Pro is
+  open without a connection. The locked Insights, the coach's card, the export and Settings open the
+  paywall. A debug build has a Pro switch at the bottom of Insights (`src/debug/DebugPro.kt`).
+  - **The billing library's own logging is left out** (`exclude` in `app/build.gradle.kts`). As it comes,
+    it logs to Google at every launch, with the phone's model, build and carrier. `TelemetryTest` fails if
+    it comes back. Never remove that test to get an upgrade through.
+- **Goal reached** (`GoalMoment` in `core`, from iOS's `TodayView`): a haptic once a day, only while Today
+  is on screen, so never during a walk. With a streak of 3 days or more, Google Play's own question about
+  a review follows (`Review.kt`), asked at most once ever. The day is kept in `goal.xml`, outside backup;
+  that the question was asked is in the settings, so a new phone doesn't ask again.
 - **CSV export** (Pro, in Settings), the same `Date,Steps` file as iOS. It's saved through Android's
   own file picker, since Android's share sheet has no "Save to Files" as iOS's does; nothing is kept
   in the app. It starts at the first day with steps: Health Connect answers 0 for days Walkful can't
@@ -243,7 +257,7 @@ build's switches, the traps we've hit, what hasn't been checked and what is left
   holds the write permissions. The release
   source set has a no-op, so a store build can't write to Health Connect.
 - **Sentry** (`Telemetry.kt`), under the same rules as iOS: anonymous crash reports, hangs, crash-free
-  sessions and the two counts (`screen.opened`, with no `paywall` yet, and `reminders.turned_on`).
+  sessions and the two counts (`screen.opened` and `reminders.turned_on`).
   Nothing read from Health Connect, or worked out from it, in any event, breadcrumb, tag, attribute or
   count. What is sent is a list of what may go, so a field a new SDK version adds stays on the phone.
   Left out on purpose: which permissions are granted, which says what health data someone let in, and
@@ -253,14 +267,12 @@ build's switches, the traps we've hit, what hasn't been checked and what is left
 - **Backup:** on, for the settings file only (`res/xml/data_extraction_rules.xml`), the owner's
   choice. The app reads Health Connect each time; the only health data it keeps is the widgets'
   snapshot, on the phone, while a widget is placed, and for a while the last shared picture, in the
-  cache, which no backup copies. The time of the last move reminder is kept
-  too, also outside backup.
+  cache, which no backup copies. The time of the last move reminder, the day the goal was last reached
+  and whether Pro is owned are kept too, also outside backup.
 - **Signing:** the upload key isn't made yet. It stays outside the repo, on the owner's Mac, as the
   hub's `ANDROID.md` §3 says. Release builds without
   `WALKFUL_UPLOAD_STORE` and `WALKFUL_UPLOAD_PASSWORD` in the environment are unsigned. Uploads to
   Play need the owner's OK.
-- **Pro until Play Billing exists:** a store build is never Pro, so Insights shows its locked
-  example. A debug build has a Pro switch at the bottom of Insights (`src/debug/DebugPro.kt`).
 
 ### Features that do NOT exist on Android
 - No walking steadiness (Health Connect has no such type), and no walking speed as iOS shows it.

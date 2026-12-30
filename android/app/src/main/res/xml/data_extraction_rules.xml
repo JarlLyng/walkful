@@ -2,8 +2,9 @@
 <!-- Android's backup and device transfer copy the settings file and nothing else: the goal and
      similar choices, as iOS restores them (the owner, 2026-12-18). Health data is read from Health
      Connect each time; the one copy Walkful keeps, the widgets' snapshot of today and the last 7
-     days (widgets.xml), stays on the phone and is left out here, as is the time of the last move
-     reminder (nudges.xml). -->
+     days (widgets.xml), stays on the phone and is left out here, as are the time of the last move
+     reminder (nudges.xml), the day the goal was last reached (goal.xml) and whether Pro is owned
+     (store.xml), which a new phone asks Google Play about. -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="sharedpref" path="settings.xml" />
