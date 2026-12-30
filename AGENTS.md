@@ -269,10 +269,10 @@ build's switches, the traps we've hit, what hasn't been checked and what is left
   snapshot, on the phone, while a widget is placed, and for a while the last shared picture, in the
   cache, which no backup copies. The time of the last move reminder, the day the goal was last reached
   and whether Pro is owned are kept too, also outside backup.
-- **Signing:** the upload key isn't made yet. It stays outside the repo, on the owner's Mac, as the
-  hub's `ANDROID.md` §3 says. Release builds without
-  `WALKFUL_UPLOAD_STORE` and `WALKFUL_UPLOAD_PASSWORD` in the environment are unsigned. Uploads to
-  Play need the owner's OK.
+- **Signing:** `android/scripts/bundle-release.sh internal` (or `production`) builds the signed bundle for
+  Google Play on the owner's Mac. The upload key and its password stay outside the repo; never print the
+  password or write it to a file. Release builds without the key, as in CI, are unsigned. Uploads to Play
+  need the owner's OK, each time. How: [docs/android.md](docs/android.md), "A bundle for Google Play".
 
 ### Features that do NOT exist on Android
 - No walking steadiness (Health Connect has no such type), and no walking speed as iOS shows it.

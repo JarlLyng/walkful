@@ -24,6 +24,26 @@ cd android
 - **If the Android check fails while fetching a plugin from Maven,** run it again before you look at
   the code. It has happened once.
 
+## A bundle for Google Play
+
+```bash
+android/scripts/bundle-release.sh internal
+```
+
+It builds and signs the bundle, checks the signature, and prints the version and where the bundle is. It
+uploads nothing. Write `production` instead for the bundle meant for the store: the word is the environment
+Sentry files its crash reports under, and a bundle keeps it when it's promoted from a test track.
+
+- **Raise `versionCode`** in `android/app/build.gradle.kts` before each upload. Play takes every number once.
+- **The upload key** is `~/.android/keystores/walkful-upload.jks` (alias `upload`) on the owner's Mac, and its
+  password is in the macOS keychain under `walkful-android-upload`. Neither belongs in the repo or in a log.
+  Its certificate's SHA-256, which is public and which Play Console shows after the first upload:
+  `DA:AE:E1:31:6E:66:94:73:6A:03:D4:78:73:F4:35:1F:57:BD:62:5A:D1:EE:DF:9D:52:09:37:06:EF:6D:A0:42`
+- **Google holds the key the phones check** (Play App Signing). This one only proves that an upload comes from
+  us, so if it's lost it can be reset in Play Console.
+- **Without a Sentry DSN it stops** ([SENTRY.md](SENTRY.md), "Android"), so no version ships with crash
+  reports silently off.
+
 ## The emulator
 
 Walkful has its own: AVD `Walkful_Pixel` (Pixel 7, API 36), always on port 5620.
@@ -117,9 +137,6 @@ All of them after `adb -s emulator-5620`, and `<app>` is `com.iamjarl.walkful`:
   build with the billing library is on a track, and internal testing is enough. Then buy it as a license
   tester, before anyone else gets the app.
 - Rating and sharing the app, once there is a page on Google Play to link to.
-- The upload key and a script that builds the signed bundle. Neither exists yet; `app/build.gradle.kts`
-  already reads the key from the environment. The script passes `WALKFUL_SENTRY_ENVIRONMENT=production` for
-  the bundle meant for the store, and the DSN has to be in place first ([SENTRY.md](SENTRY.md), "Android").
 - R8, which is off today, and then a walk through the whole app as a release build. With R8 on, its mapping
   file has to go to Sentry, or the stack traces can't be read. R8 will miss the classes left out of the
   billing library and needs `-dontwarn com.google.android.datatransport.**`.

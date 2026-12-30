@@ -44,7 +44,7 @@ android {
 
     // Signing for a bundle to Play with the owner's upload key, as in WODrounds and It's chopped.
     // The key store lives in ~/.android/keystores/ on the owner's Mac and its password in the macOS
-    // keychain; a bundle script passes both in through the environment. Without them (CI and any
+    // keychain; scripts/bundle-release.sh passes both in through the environment. Without them (CI and any
     // other machine) release builds stay unsigned.
     val uploadStore = System.getenv("WALKFUL_UPLOAD_STORE")?.trim()
     val uploadPassword = System.getenv("WALKFUL_UPLOAD_PASSWORD")
