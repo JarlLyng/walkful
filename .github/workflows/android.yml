@@ -1,4 +1,4 @@
-# The Android app (#234): the step logic's tests on the JVM, then the app built for debug and
+# The Android app (#234): the step logic's and the telemetry's tests on the JVM, then the app built for debug and
 # release with lint. It runs only when android/ or this file changes, so iOS pull requests don't
 # wait for Gradle, and the iOS checks in ci.yml are untouched.
 #
@@ -34,7 +34,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Step logic tests on the JVM
-        run: ./gradlew :core:testDebugUnitTest --console=plain
+      - name: Step logic and telemetry tests on the JVM
+        run: ./gradlew :core:testDebugUnitTest :app:testDebugUnitTest --console=plain
       - name: The app, debug and release, with lint
         run: ./gradlew :app:assembleDebug :app:assembleRelease :app:lintDebug --console=plain

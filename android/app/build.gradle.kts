@@ -1,9 +1,23 @@
 // Walkful on Android (#234). The application ID is permanent once the owner creates the Play app
 // with it; the owner chose com.iamjarl.walkful, created as Free with Pro bought through Google Play
 // (2026-12-18).
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
+}
+
+// The Sentry DSN stays out of git, as on iOS (docs/SENTRY.md): SENTRY_DSN in the environment, else
+// sentry.dsn in the git-ignored local.properties. Empty, the normal state, means no Sentry.
+val sentryDsn = (
+    System.getenv("SENTRY_DSN") ?: Properties().apply {
+        rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+    }.getProperty("sentry.dsn", "")
+).trim()
+// Never print the value itself, here or in an error.
+require(sentryDsn.isEmpty() || Regex("https?://[^@/\\s\"]+@[^/\\s\"]+/[0-9]+").matches(sentryDsn)) {
+    "The Sentry DSN isn't shaped like https://<key>@<host>/<project>. See docs/SENTRY.md."
 }
 
 android {
@@ -25,6 +39,7 @@ android {
         versionCode = 1
         // Android's own version line, set by what the build holds, not by the iOS version.
         versionName = "1.0"
+        buildConfigField("String", "SENTRY_DSN", "\"$sentryDsn\"")
     }
 
     // Signing for a bundle to Play with the owner's upload key, as in WODrounds and It's chopped.
@@ -34,6 +49,10 @@ android {
     val uploadStore = System.getenv("WALKFUL_UPLOAD_STORE")?.trim()
     val uploadPassword = System.getenv("WALKFUL_UPLOAD_PASSWORD")
     val canSign = !uploadStore.isNullOrEmpty() && !uploadPassword.isNullOrEmpty()
+    // A bundle for Play without a DSN would ship with crash reports silently off.
+    require(!canSign || sentryDsn.startsWith("https://")) {
+        "A signed build needs the Sentry DSN: SENTRY_DSN, or sentry.dsn in android/local.properties."
+    }
     signingConfigs {
         if (canSign) {
             create("upload") {
@@ -46,13 +65,21 @@ android {
         }
     }
     buildTypes {
+        getByName("debug") {
+            buildConfigField("String", "SENTRY_ENVIRONMENT", "\"debug\"")
+        }
         getByName("release") {
             if (canSign) signingConfig = signingConfigs.getByName("upload")
+            // `production` only for the bundle meant for the store, so test runs aren't read as real
+            // crashes. A bundle keeps its environment when it's promoted from a test track.
+            val environment = System.getenv("WALKFUL_SENTRY_ENVIRONMENT") ?: "internal"
+            buildConfigField("String", "SENTRY_ENVIRONMENT", "\"$environment\"")
         }
     }
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     compileOptions {
@@ -76,6 +103,9 @@ dependencies {
     // The Home Screen widgets (Widgets.kt), and the work that refreshes them in the background.
     implementation("androidx.glance:glance-appwidget:1.2.0")
     implementation("androidx.work:work-runtime:2.12.0")
+    // Anonymous crash reports, sessions and two counts (Telemetry.kt, docs/SENTRY.md). The core SDK
+    // only: no NDK, no replay and no Gradle plugin. Run the envelope check after every upgrade.
+    implementation("io.sentry:sentry-android-core:8.69.1")
 
     testImplementation("junit:junit:4.13.2")
 }

@@ -4,6 +4,8 @@ Walkful sends anonymous crash reports, diagnostics and two feature counts to Sen
 follows the portfolio's anonymous recipe. Health data never leaves the device, and nothing read
 from HealthKit, or derived from it, goes into anything Sentry receives.
 
+This page is about the iPhone app until "Android", further down, which says what differs there.
+
 The code is one file, [`Walkful/Core/Diagnostics/Telemetry.swift`](../Walkful/Core/Diagnostics/Telemetry.swift),
 and its rules are tested in [`Tests/TelemetryTests.swift`](../Tests/TelemetryTests.swift).
 
@@ -157,9 +159,74 @@ on a build, so it isn't an install ID. The trace ID changes every launch.
 
 **Last checked:** sentry-cocoa 9.34.0, 2026-11-15. Passed.
 
+## Android
+
+The Android app (in development, #234) sends the same things under the same rules, except MetricKit's
+diagnostics, which only Apple has. The code is
+[`Telemetry.kt`](../android/app/src/main/kotlin/com/iamjarl/walkful/Telemetry.kt), its rules are tested in
+[`TelemetryTest.kt`](../android/app/src/test/kotlin/com/iamjarl/walkful/TelemetryTest.kt), and it's the
+core SDK only (`sentry-android-core`): no NDK, no replay, no Gradle plugin.
+
+**A list of what may go, not of what may not.** sentry-android collects more than sentry-cocoa, so
+`beforeSend` builds the phone's, the system's and the app's part of a report from scratch:
+
+| Part | What goes |
+|---|---|
+| App | ID, name, version, build, whether it was in front |
+| Phone | Make, model, processor type, memory, screen size, whether it's an emulator, language and time zone |
+| System | Android's version and build |
+| The error | Type, stack trace, and its text with every number as `#` |
+
+Two of those are Walkful's own, because of Health Connect:
+
+- **The app's permissions stay on the phone.** The SDK sends each one and whether it's granted, which would
+  say what health data someone let Walkful read.
+- **Errors lose their numbers.** Health Connect puts the figure it refuses in the message ("must not be more
+  than 300, currently 301").
+
+| Sentry's default | What Walkful does |
+|---|---|
+| The user, every session's `did` and the phone's ID are a random installation ID, kept in the file `INSTALLATION` | `anonymous` is in that file before the SDK starts, so no such ID is ever made; it's also `distinctId` and the user, set again on every event |
+| The time the phone and the app started, battery, free storage, the network, root, tags, the open screen's name | Not on the list. Most of it isn't even looked up (`isCollectAdditionalContext`, `isEnableRootCheck`) |
+| Paths name the install (`/data/app/~~<random>==/…`) | Cut to the file name, as on iOS |
+| Breadcrumbs, screenshots, view hierarchy | Off |
+| Tracing starts when `tracesSampleRate` has any value, 0 too | It's never set |
+
+`sendDefaultPii` is deprecated and still the strictest switch. Setting any part of its successor,
+`dataCollection`, turns the parts left unset **on**. Version 9 removes the old one, so turn every part off by
+name then.
+
+iOS and Android share the Sentry project. The release is named `com.iamjarl.walkful.android@…`, so an
+Android version is never counted with the iOS version of the same number. `environment` is `debug`,
+`internal` (a release build, unless told otherwise) or `production`.
+
+**The DSN** comes from `SENTRY_DSN` in the environment, else from `sentry.dsn` in the git-ignored
+`android/local.properties`. Without one the app never starts Sentry. A DSN with the wrong shape stops the
+build, and so does a signed build without one.
+
+**The envelope check,** after every SDK upgrade, with the stand-in from above on port 8971 (the emulator
+reaches the Mac at `10.0.2.2`, and only debug builds may talk to it without encryption):
+
+```bash
+cd android && SENTRY_DSN="http://0123456789abcdef0123456789abcdef@10.0.2.2:8971/1" ./gradlew :app:installDebug
+adb -s emulator-5620 shell am start -n com.iamjarl.walkful/.MainActivity --es telemetryCheck event
+```
+
+`event` sends an error and a count, `crash` crashes and `anr` hangs the app (tap the screen, let Android close
+it). A crash and a hang arrive when the app is opened again. Before the first start, put a recognisable ID in
+`files/INSTALLATION` with `adb shell run-as`. Pass means the list above for iOS, and also: no permission, no
+`7646` (the number in the test errors), no path from `/data/app`, and nothing outside the tables here.
+
+**One limit, the SDK's own:** a crash is saved after the reports already on their way, and the SDK waits 4
+seconds for that. A crash just after launch, on a network that takes the connection and never answers, is
+lost. With no connection at all it's saved, and sent the next time.
+
+**Last checked:** sentry-android 8.69.1, 2026-12-30, on API 36: an error, a crash, a hang, a crash with no
+connection, sessions and both counts. Passed.
+
 ## Changing what is sent
 
-Any change to telemetry goes through `Telemetry.swift` and this file. A new kind of data also
+Any change to telemetry goes through `Telemetry.swift`, `Telemetry.kt` and this file. A new kind of data also
 needs, in the same pull request:
 
 - `Walkful/PrivacyInfo.xcprivacy`,

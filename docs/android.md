@@ -8,7 +8,7 @@ is how to build it, see it run, and the traps we've hit. The work is tracked in
 
 ```bash
 cd android
-./gradlew :core:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:lintDebug
+./gradlew :core:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease :app:lintDebug
 ```
 
 - **JDK 17.** A Mac with only Homebrew's Java has no system Java, so Gradle needs
@@ -18,7 +18,7 @@ cd android
   `app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt`.
   One warning is expected, `OldTargetApi`: targetSdk stays at 36 for now.
 - **Read the release build's permissions** when a library or the manifest changes. There must be no
-  `INTERNET` (until Sentry) and no Health Connect `WRITE_…`:
+  `ACCESS_NETWORK_STATE` and no Health Connect `WRITE_…`; `INTERNET` is there for Sentry:
   `aapt2 dump permissions app/build/outputs/apk/release/app-release-unsigned.apk`
   (`aapt2` is in the SDK's `build-tools/<version>/`).
 - **If the Android check fails while fetching a plugin from Maven,** run it again before you look at
@@ -103,15 +103,17 @@ All of them after `adb -s emulator-5620`, and `<app>` is `com.iamjarl.walkful`:
 
 ## Left before Google Play
 
-- Pro through Play Billing, rating and sharing the app, the goal haptic and the review prompt, and Sentry
-  (with `INTERNET`, and the envelope check from [SENTRY.md](SENTRY.md)).
+- Pro through Play Billing, with `paywall` added to the screens Sentry counts, rating and sharing the app,
+  the goal haptic and the review prompt.
 - The upload key and a script that builds the signed bundle. Neither exists yet; `app/build.gradle.kts`
-  already reads the key from the environment.
-- R8, which is off today, and then a walk through the whole app as a release build.
+  already reads the key from the environment. The script passes `WALKFUL_SENTRY_ENVIRONMENT=production` for
+  the bundle meant for the store, and the DSN has to be in place first ([SENTRY.md](SENTRY.md), "Android").
+- R8, which is off today, and then a walk through the whole app as a release build. With R8 on, its mapping
+  file has to go to Sentry, or the stack traces can't be read.
 - `connect-client` 1.2.0 as a stable release, or a decision to ship on the alpha.
 - Play's declarations: Health apps (a reason for each permission) and the `health` foreground service (with a
   video of the coach).
 - The privacy page and Data safety, which have to name what the site doesn't mention today: the physical
   activity permission, which reads nothing; the steps read in the background for the widgets and the move
-  reminders; the widgets' snapshot, kept on the phone while a widget is placed; and Android's backup of the
-  settings.
+  reminders; the widgets' snapshot, kept on the phone while a widget is placed; Android's backup of the
+  settings; and what Sentry gets from Android ([SENTRY.md](SENTRY.md), "Android").

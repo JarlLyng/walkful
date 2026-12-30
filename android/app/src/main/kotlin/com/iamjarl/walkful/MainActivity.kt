@@ -60,10 +60,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /** The app's tabs, as on iOS. */
-private enum class Tab(val label: Int, val icon: Int) {
-    TODAY(R.string.today, R.drawable.ic_tab_today),
-    INSIGHTS(R.string.insights, R.drawable.ic_tab_insights),
-    SETTINGS(R.string.settings, R.drawable.ic_tab_settings),
+private enum class Tab(val label: Int, val icon: Int, val screen: Telemetry.Screen) {
+    TODAY(R.string.today, R.drawable.ic_tab_today, Telemetry.Screen.TODAY),
+    INSIGHTS(R.string.insights, R.drawable.ic_tab_insights, Telemetry.Screen.INSIGHTS),
+    SETTINGS(R.string.settings, R.drawable.ic_tab_settings, Telemetry.Screen.SETTINGS),
 }
 
 /**
@@ -80,6 +80,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         ProStatus.load(this)
+        if (savedInstanceState == null) DebugTelemetry.check(intent)
         // The widgets' background refresh runs while one is on the Home Screen, and their pictures
         // in the widget picker are set once per version. The reminders' check runs while they are
         // on. Off the main thread: all of it asks the system.
@@ -117,6 +118,7 @@ class MainActivity : ComponentActivity() {
                 }
                 val turnOnReminders: () -> Unit = {
                     settingsModel.setReminders(true)
+                    Telemetry.remindersTurnedOn()
                     scope.launch {
                         val status = Nudges.status(this@MainActivity)
                         if (status.canWork) {
@@ -167,7 +169,10 @@ class MainActivity : ComponentActivity() {
                 val askForCoach = rememberLauncherForActivityResult(RequestMultiplePermissions()) {
                     Coach.start(this@MainActivity, phaseSeconds)
                 }
+                // Before the coach, which covers the tab: closing it doesn't open the tab again, as on iOS.
+                CountOpened(tab.screen)
                 if (coachOpen || walk.hasStarted) {
+                    CountOpened(Telemetry.Screen.COACH)
                     BackHandler(enabled = !walk.hasStarted) { coachOpen = false }
                     Box(Modifier.fillMaxSize().background(Aurora.backdrop())) {
                         CoachScreen(
@@ -329,6 +334,16 @@ class MainActivity : ComponentActivity() {
 }
 
 private val COACH_PERMISSIONS = listOf(Manifest.permission.ACTIVITY_RECOGNITION, Manifest.permission.POST_NOTIFICATIONS)
+
+/** Counts a screen each time it's opened, as on iOS. Turning the phone doesn't open it again. */
+@Composable
+private fun CountOpened(screen: Telemetry.Screen) {
+    var counted by rememberSaveable { mutableStateOf<Telemetry.Screen?>(null) }
+    LaunchedEffect(screen) {
+        if (counted != screen) Telemetry.screenOpened(screen)
+        counted = screen
+    }
+}
 
 @Composable
 private fun TabBar(selected: Tab, onSelect: (Tab) -> Unit) {
