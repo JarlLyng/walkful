@@ -73,7 +73,10 @@ All of them after `adb -s emulator-5620`, and `<app>` is `com.iamjarl.walkful`:
   `ACTION_MANAGE_HEALTH_PERMISSIONS` is for the system only, and starting it from an app crashes with a
   `SecurityException`. It compiles without a warning.
 - **After two refusals Health Connect stops showing its dialog,** and the request comes straight back.
-  That is why Settings opens Health Connect instead of asking again.
+  That is why Settings opens Health Connect instead of asking again, and why the card on Today and in
+  Insights does the same once it has been refused.
+- **A sleeping emulator swallows taps without a word,** and `uiautomator` still reads the app behind the
+  dark screen. Raise `screen_off_timeout` before a long check, and look at a screenshot when nothing happens.
 - **Glance draws at most 10 children in a row or a column** and drops the rest without a word. The week
   widget lost two days that way. Use padding for the gaps, not spacers.
 - **WorkManager won't run a periodic job before its time,** not even when `cmd jobscheduler run` forces it.
@@ -82,7 +85,11 @@ All of them after `adb -s emulator-5620`, and `<app>` is `com.iamjarl.walkful`:
   `uiautomator dump` can be enough to cause it. Look before you blame the code:
   `logcat` for a new "Input dispatching timed out", and
   `shell dumpsys dropbox --print data_app_anr` for the main thread's stack. An old dialog also stays on
-  screen until it's answered; a cold start (`-no-snapshot-load`) clears them.
+  screen until it's answered; a cold start (`-no-snapshot-load`) clears them. If `kswapd0` is at the top of
+  `shell top`, the emulator is out of memory: start it with `-memory 4096`.
+- **"Running multiple emulators with the same AVD", when none is running,** means lock files left from a
+  crash. Check that no `qemu` process has the AVD, then remove `hardware-qemu.ini.lock` and
+  `multiinstance.lock` from `~/.android/avd/Walkful_Pixel.avd`.
 
 ## Not checked yet
 

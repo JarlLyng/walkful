@@ -71,7 +71,7 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun TodayScreen(
     state: TodayState,
-    onConnect: () -> Unit,
+    connect: Connect,
     onOpenHealthConnect: () -> Unit,
     onRetry: () -> Unit,
     onSample: (() -> Unit)?,
@@ -84,7 +84,7 @@ fun TodayScreen(
         when (state.phase) {
             TodayState.Phase.LOADING -> Unit
             TodayState.Phase.READY -> Dashboard(state, onOpenHealthConnect, isPro, onCoach, onShare)
-            TodayState.Phase.CONNECT -> ConnectCard(onConnect)
+            TodayState.Phase.CONNECT -> ConnectCard(connect)
             TodayState.Phase.UNAVAILABLE -> HealthIssueCard(HealthIssue.UNAVAILABLE, onRetry)
             TodayState.Phase.NEEDS_UPDATE -> HealthIssueCard(HealthIssue.NEEDS_UPDATE, onRetry)
             TodayState.Phase.FAILED -> HealthIssueCard(HealthIssue.FAILED, onRetry)

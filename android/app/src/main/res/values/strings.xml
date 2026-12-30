@@ -45,6 +45,7 @@
 
     <string name="connect_title">Read your steps from Health Connect</string>
     <string name="connect_message">Walkful shows today\'s progress from the steps in Health Connect. Your health data never leaves your phone.</string>
+    <string name="connect_refused">Walkful isn\'t allowed to read your steps yet, so there is nothing to show. You can allow it in Health Connect, under App permissions.</string>
     <string name="continue_button">Continue</string>
 
     <string name="no_data_title">Not seeing your steps?</string>

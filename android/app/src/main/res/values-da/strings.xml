@@ -42,6 +42,7 @@
 
     <string name="connect_title">Læs dine skridt fra Health Connect</string>
     <string name="connect_message">Walkful viser dagens fremskridt ud fra skridtene i Health Connect. Dine sundhedsdata forlader aldrig din telefon.</string>
+    <string name="connect_refused">Walkful må ikke læse dine skridt endnu, så der er ikke noget at vise. Du kan tillade det i Health Connect under Apptilladelser.</string>
     <string name="continue_button">Fortsæt</string>
 
     <string name="no_data_title">Kan du ikke se dine skridt?</string>

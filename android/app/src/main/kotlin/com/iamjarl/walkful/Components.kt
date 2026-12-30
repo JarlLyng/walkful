@@ -198,8 +198,15 @@ fun Card(content: @Composable () -> Unit) {
     ) { content() }
 }
 
+/** What the connect card does: [ask] opens Health Connect's dialog, [openSettings] its own settings. */
+class Connect(val refused: Boolean, val ask: () -> Unit, val openSettings: () -> Unit)
+
+/**
+ * Asks for Health Connect's permission to read steps. After two refusals Health Connect shows no
+ * dialog, and the button would do nothing, so once it has been refused the card opens Health Connect.
+ */
 @Composable
-fun ConnectCard(onConnect: () -> Unit) {
+fun ConnectCard(connect: Connect) {
     Card {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.md)) {
             Text(
@@ -208,13 +215,17 @@ fun ConnectCard(onConnect: () -> Unit) {
                 fontWeight = FontWeight.SemiBold,
                 color = Palette.Text.primary,
             )
-            Text(stringResource(R.string.connect_message), style = MaterialTheme.typography.bodyMedium, color = Palette.Text.secondary)
+            Text(
+                stringResource(if (connect.refused) R.string.connect_refused else R.string.connect_message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Palette.Text.secondary,
+            )
             Button(
-                onClick = onConnect,
+                onClick = if (connect.refused) connect.openSettings else connect.ask,
                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs),
                 shape = RoundedCornerShape(DesignTokens.Radius.md),
                 colors = ButtonDefaults.buttonColors(containerColor = Palette.primary, contentColor = Palette.onPrimary),
-            ) { Text(stringResource(R.string.continue_button)) }
+            ) { Text(stringResource(if (connect.refused) R.string.open_health_connect else R.string.continue_button)) }
         }
     }
 }

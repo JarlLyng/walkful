@@ -93,9 +93,11 @@ class MainActivity : ComponentActivity() {
             WalkfulTheme {
                 var tab by rememberSaveable { mutableStateOf(Tab.TODAY) }
                 val scope = rememberCoroutineScope()
+                var connectRefused by rememberSaveable { mutableStateOf(false) }
                 val askHealthConnect = rememberLauncherForActivityResult(
                     PermissionController.createRequestPermissionResultContract(),
-                ) {
+                ) { granted ->
+                    connectRefused = Health.STEPS !in granted
                     today.refresh()
                     insights.refresh(force = true)
                     settingsModel.refresh()
@@ -204,7 +206,11 @@ class MainActivity : ComponentActivity() {
                     return@WalkfulTheme
                 }
 
-                val connect = { askHealthConnect.launch(today.health.permissions()) }
+                val connect = Connect(
+                    refused = connectRefused,
+                    ask = { askHealthConnect.launch(today.health.permissions()) },
+                    openSettings = openHealthConnect,
+                )
                 val saveCsv = rememberLauncherForActivityResult(CreateDocument("text/csv")) { uri ->
                     if (uri != null) settingsModel.export(uri)
                 }
@@ -220,7 +226,7 @@ class MainActivity : ComponentActivity() {
                                 when (tab) {
                                     Tab.TODAY -> TodayScreen(
                                         state = today.state,
-                                        onConnect = connect,
+                                        connect = connect,
                                         onOpenHealthConnect = openHealthConnect,
                                         onRetry = { today.refresh() },
                                         onSample = if (SampleSteps.AVAILABLE) {
@@ -246,7 +252,7 @@ class MainActivity : ComponentActivity() {
                                     Tab.INSIGHTS -> InsightsScreen(
                                         state = insights.state,
                                         isPro = isPro,
-                                        onConnect = connect,
+                                        connect = connect,
                                         onRetry = { insights.refresh(force = true) },
                                         onTurnOnReminders = settingsModel.state.let {
                                             if (!it.reminders && it.status?.canWork == true) turnOnReminders else null
