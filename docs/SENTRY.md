@@ -221,6 +221,13 @@ it). A crash and a hang arrive when the app is opened again. Before the first st
 seconds for that. A crash just after launch, on a network that takes the connection and never answers, is
 lost. With no connection at all it's saved, and sent the next time.
 
+**Google's own logging is out.** The Play Billing library logs to `firebaselogging.googleapis.com` through
+`com.google.android.datatransport`. Measured with 9.2.1 on 2026-12-30: at launch, with the app's name, the
+phone's model and build, language, country, time zone, network type and carrier. `app/build.gradle.kts` leaves
+that group out, and the library then logs "Skipping logging since initialization failed" and works on. After
+an upgrade of the billing library, look for that line in `logcat`, and check that the app has no database
+called `com.google.android.datatransport.events`.
+
 **Last checked:** sentry-android 8.69.1, 2026-12-30, on API 36: an error, a crash, a hang, a crash with no
 connection, sessions and both counts. Passed.
 

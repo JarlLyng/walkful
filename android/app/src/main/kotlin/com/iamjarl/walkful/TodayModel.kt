@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.iamjarl.walkful.core.GoalMoment
 import com.iamjarl.walkful.core.StepHistory
 import com.iamjarl.walkful.core.WidgetSnapshot
 import java.time.DayOfWeek
@@ -54,6 +55,22 @@ class TodayModel(app: Application) : AndroidViewModel(app) {
             streak = history.currentStreak(state.goal),
             year = if (isPro) history.recentDays(364).map { it.steps } else emptyList(),
         )
+    }
+
+    /** True the first time each day that Today shows the goal as reached, and marks the day. */
+    fun takeGoalMoment(): Boolean {
+        val today = state.today ?: return false
+        if (!GoalMoment.isNew(today.steps, state.goal, state.date, settings.lastGoalMoment)) return false
+        settings.lastGoalMoment = state.date
+        return true
+    }
+
+    /** Whether this is the moment to ask for a review: a streak of at least three days, and never asked. */
+    fun asksForReview(): Boolean =
+        GoalMoment.asksForReview(state.history?.currentStreak(state.goal) ?: 0, settings.reviewAsked)
+
+    fun reviewAsked() {
+        settings.reviewAsked = true
     }
 
     fun refresh() {

@@ -160,8 +160,7 @@
         <item quantity="other">Cirka %d raske minutter i alt.</item>
     </plurals>
     <string name="coach_start">Start</string>
-    <string name="coach_not_now">Ikke nu</string>
-    <string name="coach_pro">Intervalgåturen hører til Walkful Pro, et engangskøb.</string>
+    <string name="not_now">Ikke nu</string>
     <string name="coach_round">Runde %1$d af %2$d</string>
     <string name="coach_easy">Roligt</string>
     <string name="coach_brisk">Raskt</string>
@@ -242,4 +241,21 @@
         <item quantity="one">%1$d DAG I MÅL I ÅR</item>
         <item quantity="other">%1$d DAGE I MÅL I ÅR</item>
     </plurals>
+
+    <!-- Walkful Pro og Google Play (#234) -->
+    <string name="pro_subtitle">Lås de dele op, der hjælper dig med at bevæge dig mere. Én gang, for altid.</string>
+    <string name="pro_insights">Konsistens-heatmap, bedste tidspunkt på dagen, tendenser for raske minutter og din samlede distance.</string>
+    <string name="pro_coach_title">Coach til intervalgåture</string>
+    <string name="pro_coach">Guidede rolige og raske intervaller, der vibrerer, når tempoet skifter. Den evidensbaserede vej til bedre kondition.</string>
+    <string name="pro_private_title">Stadig privat</string>
+    <string name="pro_private">Én betaling. Intet abonnement, ingen reklamer, og dine sundhedsdata forlader aldrig din telefon.</string>
+    <string name="pro_unlock">Lås Walkful Pro op</string>
+    <string name="pro_unlock_price">Lås Pro op · %1$s</string>
+    <string name="pro_restore">Gendan køb</string>
+    <string name="pro_unlocked">Pro er låst op. Tak!</string>
+    <string name="store_pending">Din betaling er ikke gået igennem endnu. Walkful Pro låses op, når den er.</string>
+    <string name="store_unreachable">Der er ikke kontakt til Google Play lige nu. Tjek din forbindelse, og prøv igen.</string>
+    <string name="store_unavailable">Walkful Pro er ikke tilgængelig på Google Play lige nu. Prøv igen senere.</string>
+    <string name="store_failed">Købet gik ikke igennem. Prøv igen.</string>
+    <string name="store_nothing_to_restore">Der er ikke noget køb af Walkful Pro på denne Google-konto.</string>
 </resources>

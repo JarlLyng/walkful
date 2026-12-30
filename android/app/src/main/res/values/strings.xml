@@ -163,8 +163,7 @@
         <item quantity="other">About %d brisk minutes total.</item>
     </plurals>
     <string name="coach_start">Start</string>
-    <string name="coach_not_now">Not now</string>
-    <string name="coach_pro">The interval walk comes with Walkful Pro, a one-time unlock.</string>
+    <string name="not_now">Not now</string>
     <string name="coach_round">Round %1$d of %2$d</string>
     <string name="coach_easy">Easy</string>
     <string name="coach_brisk">Brisk</string>
@@ -245,4 +244,22 @@
         <item quantity="one">%1$d DAY AT GOAL THIS YEAR</item>
         <item quantity="other">%1$d DAYS AT GOAL THIS YEAR</item>
     </plurals>
+
+    <!-- Walkful Pro and Google Play (#234), with the iOS wording where it fits. -->
+    <string name="pro_name" translatable="false">Walkful Pro</string>
+    <string name="pro_subtitle">Unlock the parts that help you move more. Once, forever.</string>
+    <string name="pro_insights">Consistency heatmap, best time of day, brisk-minute trends and your lifetime distance.</string>
+    <string name="pro_coach_title">Interval-walking coach</string>
+    <string name="pro_coach">Guided easy and brisk intervals that vibrate when the pace changes. The evidence-based way to boost fitness.</string>
+    <string name="pro_private_title">Still private</string>
+    <string name="pro_private">One payment. No subscription, no ads, and your health data never leaves your phone.</string>
+    <string name="pro_unlock">Unlock Walkful Pro</string>
+    <string name="pro_unlock_price">Unlock Pro · %1$s</string>
+    <string name="pro_restore">Restore purchase</string>
+    <string name="pro_unlocked">Pro unlocked. Thank you!</string>
+    <string name="store_pending">Your payment isn\'t through yet. Walkful Pro unlocks when it is.</string>
+    <string name="store_unreachable">Google Play can\'t be reached right now. Check your connection and try again.</string>
+    <string name="store_unavailable">Walkful Pro isn\'t available on Google Play right now. Try again later.</string>
+    <string name="store_failed">The purchase didn\'t go through. Try again.</string>
+    <string name="store_nothing_to_restore">There is no Walkful Pro purchase on this Google account.</string>
 </resources>

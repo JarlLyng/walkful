@@ -77,6 +77,7 @@ fun InsightsScreen(
     onRetry: () -> Unit,
     /** Turns move reminders on, or null when they are on already or can't work on this phone. */
     onTurnOnReminders: (() -> Unit)?,
+    onUnlock: () -> Unit,
     onDebugPro: ((Boolean) -> Unit)?,
 ) {
     ScreenColumn {
@@ -86,11 +87,11 @@ fun InsightsScreen(
             InsightsState.Phase.UNAVAILABLE -> HealthIssueCard(HealthIssue.UNAVAILABLE, onRetry)
             InsightsState.Phase.NEEDS_UPDATE -> HealthIssueCard(HealthIssue.NEEDS_UPDATE, onRetry)
             InsightsState.Phase.FAILED -> HealthIssueCard(HealthIssue.FAILED, onRetry)
-            InsightsState.Phase.LOADING -> if (isPro) Skeleton() else Locked(state.goal)
-            InsightsState.Phase.READY -> if (isPro) Ready(state, onTurnOnReminders) else Locked(state.goal)
+            InsightsState.Phase.LOADING -> if (isPro) Skeleton() else Locked(state.goal, onUnlock)
+            InsightsState.Phase.READY -> if (isPro) Ready(state, onTurnOnReminders) else Locked(state.goal, onUnlock)
         }
         if (onDebugPro != null) {
-            // Debug builds only, until Play Billing: no translation, never in a store build.
+            // Debug builds only: no translation, never in a store build.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text("Pro (debug)", style = MaterialTheme.typography.bodyMedium, color = Palette.Text.secondary, modifier = Modifier.weight(1f))
                 Switch(checked = isPro, onCheckedChange = onDebugPro)
@@ -458,11 +459,10 @@ private fun Skeleton() {
 
 /**
  * Insights without Pro: the real trend chart and heatmap drawn from a made-up year, softly blurred
- * and marked as an example, above what Pro holds. Play Billing comes in its own milestone, so there
- * is no unlock button yet.
+ * and marked as an example, above what Pro holds and the way to it, as on iOS.
  */
 @Composable
-private fun Locked(goal: Int) {
+private fun Locked(goal: Int, onUnlock: () -> Unit) {
     val sample = remember { LocalDate.now().let { StepHistory(Insights.sampleYear(it), it) } }
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.lg)) {
         Box(Modifier.heightIn(max = 340.dp).clipToBounds()) {
@@ -502,6 +502,7 @@ private fun Locked(goal: Int) {
                     color = Palette.Text.primary,
                 )
                 Text(stringResource(R.string.locked_body), style = MaterialTheme.typography.bodyMedium, color = Palette.Text.secondary)
+                PrimaryButton(stringResource(R.string.pro_unlock), onClick = onUnlock)
             }
         }
     }

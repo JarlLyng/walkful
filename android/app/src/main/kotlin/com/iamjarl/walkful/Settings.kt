@@ -9,10 +9,12 @@ import java.time.LocalDate
  * Walkful's settings, in one small preferences file on the phone. Android's backup may copy this
  * file, and only this file, to the person's Google account (res/xml/data_extraction_rules.xml): the
  * owner's choice, 2026-12-18, as iOS restores settings. No health data is ever kept in it; Walkful
- * reads that from Health Connect each time.
+ * reads that from Health Connect each time. The day the goal was last reached says something about
+ * a person's health, so it has a file of its own that no backup copies.
  */
 class Settings(context: Context) {
     private val prefs = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+    private val goalPrefs = context.getSharedPreferences(GOAL_FILE, Context.MODE_PRIVATE)
 
     /** The daily step goal, 7,000 by default, as on iOS. */
     var dailyGoal: Int
@@ -57,14 +59,29 @@ class Settings(context: Context) {
         get() = prefs.getInt(KEY_NUDGE_END, Nudge.DEFAULT_END_HOUR)
         set(value) = prefs.edit { putInt(KEY_NUDGE_END, value) }
 
+    /** The question about a review on Google Play is asked once ever, on a new phone too. */
+    var reviewAsked: Boolean
+        get() = prefs.getBoolean(KEY_REVIEW_ASKED, false)
+        set(value) = prefs.edit { putBoolean(KEY_REVIEW_ASKED, value) }
+
+    /** The day the goal was last marked as reached, so the haptic comes once a day, as on iOS. */
+    var lastGoalMoment: LocalDate?
+        get() = goalPrefs.getLong(KEY_GOAL_MOMENT, Long.MIN_VALUE).takeIf { it != Long.MIN_VALUE }?.let(LocalDate::ofEpochDay)
+        set(value) = goalPrefs.edit {
+            if (value == null) remove(KEY_GOAL_MOMENT) else putLong(KEY_GOAL_MOMENT, value.toEpochDay())
+        }
+
     companion object {
         /** The file name, which data_extraction_rules.xml names as settings.xml. */
         const val FILE = "settings"
+        private const val GOAL_FILE = "goal"
         const val DEFAULT_GOAL = 7_000
         private const val KEY_GOAL = "dailyGoal"
         private const val KEY_IMPERIAL = "useImperial"
         private const val KEY_ADAPTIVE = "adaptiveGoal"
         private const val KEY_GOAL_ADJUSTED = "lastGoalAdjustmentDay"
+        private const val KEY_REVIEW_ASKED = "reviewAsked"
+        private const val KEY_GOAL_MOMENT = "lastGoalMoment"
         private const val KEY_NUDGES = "nudgesEnabled"
         private const val KEY_NUDGE_START = "nudgeStartHour"
         private const val KEY_NUDGE_END = "nudgeEndHour"

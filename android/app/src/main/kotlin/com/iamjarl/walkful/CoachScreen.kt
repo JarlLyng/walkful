@@ -18,8 +18,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -50,13 +48,11 @@ import com.iamjarl.walkful.core.IntervalWalk
 
 /**
  * The interval walk, as the iOS CoachView: the plan before it starts, the phase with a ring and the
- * time left while it runs, and a word at the end. Without Pro the plan shows what Pro holds instead
- * of the start button; Play Billing comes in its own milestone (#234).
+ * time left while it runs, and a word at the end. It opens with Pro; without, Today opens the paywall.
  */
 @Composable
 fun CoachScreen(
     walk: IntervalWalk,
-    isPro: Boolean,
     cuesUnavailable: Boolean,
     onRounds: (Int) -> Unit,
     onStart: (phaseSeconds: Int) -> Unit,
@@ -89,13 +85,12 @@ fun CoachScreen(
     }
 
     // Centred on the screen, and scrolling when large text makes it taller than the screen.
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
         Column(
             Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .heightIn(min = maxHeight)
-                .windowInsetsPadding(WindowInsets.safeDrawing)
                 .padding(Spacing.xl),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
@@ -107,7 +102,7 @@ fun CoachScreen(
                 when {
                     walk.isFinished -> Finished(walk, onDone)
                     walk.hasStarted -> Active(walk, cuesUnavailable, onTogglePause, onEnd, onOpenSettings)
-                    else -> Intro(walk, isPro, onRounds, onStart, onClose)
+                    else -> Intro(walk, onRounds, onStart, onClose)
                 }
             }
         }
@@ -117,7 +112,6 @@ fun CoachScreen(
 @Composable
 private fun ColumnScope.Intro(
     walk: IntervalWalk,
-    isPro: Boolean,
     onRounds: (Int) -> Unit,
     onStart: (Int) -> Unit,
     onClose: () -> Unit,
@@ -148,24 +142,15 @@ private fun ColumnScope.Intro(
         color = Palette.Text.tertiary,
     )
 
-    if (isPro) {
-        PrimaryButton(stringResource(R.string.coach_start)) { onStart(IntervalWalk.PHASE_SECONDS) }
-        if (DebugPro.AVAILABLE) {
-            // Debug builds only: no translation, never in a store build.
-            TextButton(onClick = { onStart(10) }, modifier = Modifier.fillMaxWidth()) {
-                Text("Start with 10-second phases (debug)")
-            }
-        }
-    } else {
-        Card {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.md), verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.ic_lock), contentDescription = null, tint = Palette.Text.tertiary, modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.coach_pro), style = MaterialTheme.typography.bodyMedium, color = Palette.Text.secondary)
-            }
+    PrimaryButton(stringResource(R.string.coach_start)) { onStart(IntervalWalk.PHASE_SECONDS) }
+    if (DebugPro.AVAILABLE) {
+        // Debug builds only: no translation, never in a store build.
+        TextButton(onClick = { onStart(10) }, modifier = Modifier.fillMaxWidth()) {
+            Text("Start with 10-second phases (debug)")
         }
     }
     TextButton(onClick = onClose, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.coach_not_now), color = Palette.Text.secondary)
+        Text(stringResource(R.string.not_now), color = Palette.Text.secondary)
     }
 }
 
@@ -251,17 +236,7 @@ private fun ColumnScope.Finished(walk: IntervalWalk, onDone: () -> Unit) {
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
-    PrimaryButton(stringResource(R.string.coach_done), onDone)
-}
-
-@Composable
-private fun PrimaryButton(title: String, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(DesignTokens.Radius.md),
-        colors = ButtonDefaults.buttonColors(containerColor = Palette.primary, contentColor = Palette.onPrimary),
-    ) { Text(title, modifier = Modifier.padding(vertical = Spacing.xs)) }
+    PrimaryButton(stringResource(R.string.coach_done), onClick = onDone)
 }
 
 @Composable

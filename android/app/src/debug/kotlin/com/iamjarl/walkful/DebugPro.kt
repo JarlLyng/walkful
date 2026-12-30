@@ -4,7 +4,7 @@ import android.content.Context
 import androidx.core.content.edit
 
 /**
- * Debug builds only: a Pro switch until Play Billing exists, on by default. It lives in its own
+ * Debug builds only: a Pro switch, on by default, since an emulator can't buy. It lives in its own
  * preferences file, which the backup rules leave out.
  */
 object DebugPro {
