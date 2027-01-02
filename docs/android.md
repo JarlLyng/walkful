@@ -45,6 +45,15 @@ Sentry files its crash reports under, and a bundle keeps it when it's promoted f
   reports silently off.
 - **It keeps the bundle's R8 mapping** in `~/.android/mappings/walkful/`. A crash can't be read without it, so
   upload it to Sentry when the bundle goes to Google Play ([SENTRY.md](SENTRY.md), "Android").
+- **Google's automatic protection is off on purpose,** for the whole app (Play Console, "Protected with
+  Play"). It would add Google's own code to the app we built, to check where it was installed from. After an
+  upload, hold the pointer over "Enhanced" under "All app bundles": only "signed by Google Play" may be on.
+
+**What has been uploaded**
+
+| Version | Track | Date | Built from |
+| --- | --- | --- | --- |
+| 1.0 (1) | Internal test | 2027-01-02 | `4b4eb1e` |
 
 ## The release build is not the debug build
 
@@ -157,7 +166,7 @@ All of them after `adb -s emulator-5620`, and `<app>` is `com.iamjarl.walkful`:
 - Android 14 and 15. Everything so far ran on API 36.
 - Home Screens other than the Pixel's.
 - **A real purchase:** the price, buying, a pending payment, restoring and a refund, all against Google Play.
-  It needs a build on a Play track, the product in Play Console, and a license tester. That build has gone
+  It needs the product in Play Console and a license tester. The build on the internal test has gone
   through R8, so it's also the first real purchase with it. The rules are tested
   in `core`, and the screen has been seen with a made-up price and a pending payment.
 - That the billing library works with Google Play with its logging left out. Without Google Play it behaves
@@ -168,9 +177,8 @@ All of them after `adb -s emulator-5620`, and `<app>` is `com.iamjarl.walkful`:
 
 ## Left before Google Play
 
-- The product `com.iamjarl.walkful.pro` in Play Console, with the owner's price. It can only be made once a
-  build with the billing library is on a track, and internal testing is enough. Then buy it as a license
-  tester, before anyone else gets the app.
+- The product `com.iamjarl.walkful.pro` in Play Console, with the owner's price. The build it needs, one with
+  the billing library on a track, is there. Then buy it as a license tester, before anyone else gets the app.
 - Rating and sharing the app, once there is a page on Google Play to link to.
 - `connect-client` 1.2.0 as a stable release, or a decision to ship on the alpha.
 - Play's declarations: Health apps (a reason for each permission) and the `health` foreground service (with a

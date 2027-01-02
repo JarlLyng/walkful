@@ -125,7 +125,7 @@ tracked in the hub's Walkful backlog; fold it into the next touch.
 - No ads, no subscription, no tracking. **Sentry is the only third-party SDK**, for anonymous crash reports, MetricKit diagnostics and two counts, under the portfolio's anonymous recipe (`docs/SENTRY.md`). No other analytics SDK, no session replay, no screenshots, no installation or device ID.
 - No social features, leaderboards, friends or challenges (you compete with your own records). Left out on purpose: they need accounts and a server, and Walkful has neither.
 - **No standalone Apple Watch app or complication yet** — Watch data flows in via Apple Health, but there is no Watch target.
-- No Android release yet: the Android app in `android/` is being built (#234) and is not on Google Play. No GPS route/map tracking, no calorie/diet tracking.
+- No Android release yet: the Android app in `android/` is on Google Play's internal test only (#234), so nobody else can get it. No GPS route/map tracking, no calorie/diet tracking.
 - No languages beyond English and Danish (the app UI ships both; the marketing site has a `/da/` page).
 
 ## Requirements
@@ -153,7 +153,7 @@ tracked in the hub's Walkful backlog; fold it into the next touch.
 
 ## Android (in development, #234)
 
-The Android app lives in `android/` and is not released. Its scope is the owner's, set in #234:
+The Android app lives in `android/` and is not released; version 1.0 (1) is on Google Play's internal test. Its scope is the owner's, set in #234:
 every iOS feature that Health Connect and Android can feed. Today, Insights, the interval-walking
 coach, the Home Screen widgets, Settings, move reminders, the CSV export, the share card and Walkful
 Pro are built, with Sentry's anonymous crash reports. Rating and sharing the app follow.
